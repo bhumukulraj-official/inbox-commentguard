@@ -1,32 +1,36 @@
 # Testing and acceptance — CommentGuard
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use the approved synthetic comment/word-list fixtures. Every case needs fixture, environment, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Open a seeded list of comments for one brand page | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Keep a word list the operator can edit | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Flag comments that contain a listed word | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Let the operator mark a flagged comment hidden in the preview | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `received → classified → queued → hidden_or_allowed → appealed` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one comment cannot corrupt related moderation records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Meta permissions and app review required.
-- False positives require reversible actions and audit history.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| CG-F1-P / CG-F1-F | Seeded comments | **Pass:** the approved fixture loads one brand page's comments once with source label and stable IDs. | **Fail:** invalid fixture leaves the prior list unchanged; anonymous/cross-business access is denied; worker cannot replace the seed; no live Meta claim appears. |
+| CG-F2-P / CG-F2-F | Word list | **Pass:** the moderator adds/edits/deactivates valid entries and saves a versioned list. | **Fail:** empty/overlong/duplicate entries leave the prior list unchanged; worker/anonymous cannot edit; cross-business list access is denied. |
+| CG-F3-P / CG-F3-F | Literal flagging | **Pass:** comments with listed substrings are flagged with matched entries/positions and list version under case-insensitive literal rules. | **Fail:** no stemming/synonym/translation/regex/model match occurs; invalid input is retryable; re-running the same comment/list version creates no duplicate classification; worker cannot hide. |
+| CG-F4-P / CG-F4-F | Human moderation | **Pass:** the moderator hides, allows, unhides or records an appeal with actor/reason/timestamp and reversible preview state. | **Fail:** stale classification leaves the prior state unchanged; worker/anonymous cannot decide; no Meta/live-publish request occurs; cross-business moderation is denied. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, matching and audit checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including unflagged comments, unhide and appeal.
+- Test case changes, substring matches inside larger words, punctuation, whitespace, duplicate entries, empty list and non-English text under the literal rule.
+- Edit the word list and confirm old classifications retain their version; explicit re-run uses the new version without duplicate results.
+- Confirm every hide/allow/unhide/appeal is append-only and attributable.
+
+## Security and operational checks
+
+- Anonymous/cross-business users cannot read comments, word lists, classifications or decisions; worker cannot moderate.
+- Seed data is labelled synthetic/client-approved; no Meta token, live comment action or unapproved personal data appears.
+- Staging smoke, backup restore and one representative seed/list/classification/moderation verification are recorded before M3.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, cross-business access, misleading-detection or audit-loss defect is accepted. The client approves F1–F4, seed/matching/moderation rules and the preview-only boundary. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, result, timestamp and reviewer |
+| Classification evidence | Comment/list version, matched entries/positions and expected vs actual flag |
+| Moderation evidence | Decision, actor/reason/timestamp and reversal/appeal result |
+| Handover | Accepted limitations, retention owner and client signatory |

@@ -1,39 +1,49 @@
 # Architecture — CommentGuard
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹29,500 bounded seeded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹29,500 envelope realistic. Preview stack: `Next.js, Node.js, PostgreSQL`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → comment, moderation, rule → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules.** Modules: moderator identity → approved seed import → word-list versioning → literal classification → human moderation queue → preview hide/allow/unhide/appeal → audit. Every mutation passes server-side validation and business-scope authorization. No Meta connector, model moderation or live publishing module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: approved seed fixture → comments → active word-list version → deterministic classification/matched entries → moderator decision → preview state/audit. Classification and moderation are synchronous and idempotent. Word-list edits create a version and do not silently rewrite old evidence.
 
-## Conceptual data model
-- `Comment(providerId,postId,text)`
-- `ModerationDecision(commentId,reason,status)`
-- `Rule(pattern,action,enabled)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Comment(id,businessId,seedCommentId,authorLabel,text,postedAt,status)` — Moderator read/import; Worker read; unique business + seed comment ID.
+- `WordList(id,businessId,version,status,createdBy)` and `WordEntry(id,wordListId,value,active)` — Moderator read/write; Worker read active.
+- `Classification(id,commentId,wordListVersion,status,matches,positions,createdAt)` — Moderator read; Worker create; unique comment + word-list version.
+- `ModerationDecision(id,commentId,classificationId,decision,reason,actor,createdAt)` — Moderator read/create; Worker read.
+- `Appeal(id,commentId,status,reason,createdAt,resolvedBy)` — Moderator read/write.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Moderator read; service append.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Classifications retain word-list version and match evidence. Decisions are append-only. Exact constraints/retention are implemented after CG-03 to CG-06 close.
 
 ## State flow and invariants
+
 `received → classified → queued → hidden_or_allowed → appealed`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Seed import creates `received`; duplicate seed IDs return the existing comment.
+- Classification: `received → classified`; flagged items enter `queued`, unflagged items remain classified with no queue action.
+- Moderator hide/allow: `queued → hidden_or_allowed` with actor/reason; unhide reverses to the allowed preview state with audit.
+- Appeal marker: `hidden_or_allowed → appealed`; moderator resolution returns to `hidden_or_allowed` with a new audit entry.
+- Word-list edits create a new version; existing classifications retain their version and may be explicitly re-run. No action calls Meta.
+
+Reject invalid transitions and stale decisions. Re-running the same comment/list version is idempotent. A failed save leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-business scope. Every comment, word list, classification, decision and audit query checks business ownership; anonymous access is denied.
+- Use one maintained moderator auth mechanism with secure sessions. Worker may classify but cannot edit lists or moderate. No public comment submission exists.
+- Validate seed schema, word entries, comment text and decision versions; parameterize database access. Escape rendered comment/match text.
+- Record audit for seed import, list edits, classification, moderation and denied attempts. Keep seed data labelled and avoid unnecessary personal data in logs.
+- Use synthetic/client-approved comments until any later live integration is separately approved. Agree retention/backup and offboarding before real comments.
 
 ## Product-specific safety / design decisions
-- Meta permissions and app review required.
-- False positives require reversible actions and audit history.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Matching is trimmed, case-insensitive literal substring matching; no stemming, synonyms, translation, language detection, regex or model.
+- A person must hide/allow/unhide; false positives are reversible and audited.
+- Hide/allow is preview-only and is never represented as a live Meta action.
+- The seeded pilot does not require Meta permission/app review; live integration is a later scope/contract decision.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.
