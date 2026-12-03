@@ -1,6 +1,6 @@
 # Product requirements — CommentGuard
 
-Status: approved for build. Budget envelope: ₹15,000.
+Status: approved for build. Budget envelope: ₹29,500.
 
 ## Business problem
 D2C brands get spam/abuse on ads. The original business claims are supplied assumptions, not independently validated market statistics.

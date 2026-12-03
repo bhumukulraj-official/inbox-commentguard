@@ -23,8 +23,8 @@ Comments that match the operator's word list are flagged. A person decides wheth
 - **F4:** Let the operator mark a flagged comment hidden in the preview.
 
 ## Budget the request would carry
-- Proposed: ₹15,000
-- Same amount in paise for `POST /requests`: 1500000
+- Proposed: ₹29,500
+- Same amount in paise for `POST /requests`: 2950000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

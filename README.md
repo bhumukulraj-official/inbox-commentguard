@@ -1,6 +1,6 @@
 # CommentGuard - Social Comment Moderator
 
-- Provisional development budget: **₹15,000** (single-business MVP); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹29,500** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: D2C Brand, Influencer. This describes a target persona, not a verified customer.
 - Build concept: Comments that match the operator's word list are flagged. A person decides whether to hide them.
 - Client preview: seeded screens cover the pilot. No model API and no live provider account.
