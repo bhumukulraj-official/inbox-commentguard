@@ -1,0 +1,68 @@
+# PROGRESS — CommentGuard prompt suite
+
+Build agents update this ledger at the end of every stage. Statuses: `NOT STARTED`, `IN PROGRESS`, `DONE`, `BLOCKED`. Case statuses: `NOT RUN`, `PASS`, `FAIL`. Never write `PASS` without a recorded run in `docs/engineering/TEST_EVIDENCE.md`.
+
+## Prompts
+
+| Prompt | Stage | Status | Commit / PR | Notes |
+|---|---|---|---|---|
+| 10-discovery-spec-lock | Start | NOT STARTED | | |
+| 11-plan | Start | NOT STARTED | | |
+| 12-scaffold | Start | NOT STARTED | | |
+| 13-ci-guardrails | Start | NOT STARTED | | |
+| 14-data-model | Start | NOT STARTED | | |
+| 15-auth-permissions | Start | NOT STARTED | | |
+| 16-cross-cutting-foundations | Start | NOT STARTED | | runs before any 20+ prompt |
+| 20-feature-F1 | Build | NOT STARTED | | golden example |
+| 21-feature-F2 | Build | NOT STARTED | | |
+| 22-feature-F3 | Build | NOT STARTED | | |
+| 23-feature-F4 | Build | NOT STARTED | | |
+| 33-files-and-storage | Build | NOT STARTED | | fixture loading hardening, optional export |
+| 38-ui-states-and-a11y | Build | NOT STARTED | | |
+| 39-privacy-consent-retention | Build | NOT STARTED | | |
+| 50-unit-test-gap-pass | Test | NOT STARTED | | |
+| 51-integration-tests | Test | NOT STARTED | | |
+| 52-e2e-acceptance | Test | NOT STARTED | | |
+| 53-negative-security-privacy-tests | Test | NOT STARTED | | fresh chat |
+| 54-concurrency-idempotency-resilience | Test | NOT STARTED | | |
+| 55-test-evidence-register | Test | NOT STARTED | | |
+| 56-accessibility-and-responsive-checks | Test | NOT STARTED | | |
+| 57-performance-smoke | Test | NOT STARTED | | |
+| 60-self-review-and-human-pass | Review | NOT STARTED | | |
+| 61-security-review | Review | NOT STARTED | | |
+| 62-independent-review | Review | NOT STARTED | | fresh chat, read-only |
+| 63-supply-chain-and-license-audit | Review | NOT STARTED | | |
+| 70-deployment-staging | Ship | NOT STARTED | | |
+| 71-backup-restore-runbook | Ship | NOT STARTED | | |
+| 72-handover-docs | Ship | NOT STARTED | | |
+| 73-release-gate-audit | Ship | NOT STARTED | | |
+| 90-bugfix, 91-change-request, 92-resume-context, 93-dependency-update | Utility | NOT STARTED | | run on demand |
+
+Skipped: 30 (no integration contract), 32 (no payments), 34 (no LLM), 35 (no worker or scheduler process), 36 (no realtime).
+
+## Acceptance cases
+
+IDs `CG-F1-P` … `CG-F4-F` come from `docs/engineering/TESTING_STRATEGY.md`. IDs starting `CG-X-` are derived in this suite from the bullets under "State, matching and audit checks" and "Security and operational checks" and from the release gate. They are not in the docs.
+
+| Case ID | What it proves | Owning prompt(s) | Level | Status |
+|---|---|---|---|---|
+| CG-F1-P | Approved fixture loads one brand page's comments once, with source label and stable IDs | 20 | integration, e2e (52) | NOT RUN |
+| CG-F1-F | Invalid fixture leaves list unchanged; anonymous and cross-business denied; worker cannot replace seed; no live-Meta claim in UI | 20, 15 | unit (schema), integration | NOT RUN |
+| CG-F2-P | Moderator adds, edits, deactivates valid entries and saves a versioned list | 21 | unit, integration, e2e (52) | NOT RUN |
+| CG-F2-F | Empty, overlong, duplicate entries leave list unchanged; worker and anonymous cannot edit; cross-business denied | 21 | unit, integration | NOT RUN |
+| CG-F3-P | Listed substrings flagged with entries, positions and list version, case-insensitive literal | 22 | unit, integration, e2e (52) | NOT RUN |
+| CG-F3-F | No stemming, synonym, translation, regex or model match; invalid input retryable; re-run creates no duplicate; worker cannot hide | 22, 54 | unit, integration | NOT RUN |
+| CG-F4-P | Moderator hides, allows, unhides or records an appeal with actor, reason, timestamp; reversible | 23 | unit, integration, e2e (52) | NOT RUN |
+| CG-F4-F | Stale classification leaves state unchanged; worker and anonymous cannot decide; no Meta request; cross-business denied | 23, 54, 53 | integration | NOT RUN |
+| CG-X-ST1 | Every transition in PILOT_SPEC "State and action rules", including unflagged, unhide, appeal; illegal transitions rejected | 22, 23, 50 | unit, integration | NOT RUN |
+| CG-X-MT1 | Case changes, substring inside larger word, punctuation, whitespace, duplicate entries, empty list, non-English text | 22, 50 | unit | NOT RUN |
+| CG-X-VR1 | Word-list edit keeps old classification versions; explicit re-run uses new version without duplicates | 21, 22, 51 | integration | NOT RUN |
+| CG-X-AU1 | Every hide, allow, unhide, appeal is append-only and attributable | 23, 51 | integration | NOT RUN |
+| CG-X-SC1 | Anonymous and cross-business cannot read comments, lists, classifications, decisions; worker cannot moderate | 15, 53 | integration | NOT RUN |
+| CG-X-SC2 | Seed labelled synthetic or client-approved; no Meta token, live action or unapproved personal data | 20, 53, 13 | integration, static scan | NOT RUN |
+| CG-X-OP1 | Staging smoke, backup restore, one representative seed/list/classification/moderation verification before M3 | 70, 71 | ops evidence | NOT RUN |
+| CG-X-RG1 | Release gate: no unresolved critical/high security, cross-business, misleading-detection or audit-loss defect; client approvals recorded | 73 | audit | NOT RUN |
+
+## Decisions and deviations
+
+(empty)
