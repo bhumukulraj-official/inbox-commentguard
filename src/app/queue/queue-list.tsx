@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModerationCard, type QueueItem } from "./moderation-card";
 
 interface Props {
@@ -12,19 +12,25 @@ interface Props {
 }
 
 // Stays mounted when the view empties, so the last decision's announcement is not lost.
+// The decided card leaves the view, so focus moves to the announcement instead of the body.
 export function QueueList({ items, csrfToken, emptyMessage, canDecide }: Props) {
   const router = useRouter();
-  const [announcement, setAnnouncement] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState<{ text: string; seq: number } | null>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (announcement) statusRef.current?.focus();
+  }, [announcement]);
 
   function onDone(message: string) {
-    setAnnouncement(message);
+    setAnnouncement((previous) => ({ text: message, seq: (previous?.seq ?? 0) + 1 }));
     router.refresh();
   }
 
   return (
     <>
-      <p role="status" className="status-text">
-        {announcement}
+      <p role="status" className="status-text" tabIndex={-1} ref={statusRef}>
+        {announcement?.text}
       </p>
       {items.length === 0 ? <p className="empty-state">{emptyMessage}</p> : null}
       {canDecide

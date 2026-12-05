@@ -26,7 +26,7 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
   return (
     <>
       <AppHeader current="/audit" csrfToken={csrfToken} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <h1>Audit trail</h1>
         <p>
           Every sign-in, seed load, word-list save, classification, decision and appeal is recorded
@@ -37,9 +37,9 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
           <p className="empty-state">No audit entries yet.</p>
         ) : (
           <>
-            <div className="table-wrap">
-              <table>
-                <caption>Audit entries, newest first ({total})</caption>
+            <div className="table-wrap" role="region" aria-labelledby="audit-caption" tabIndex={0}>
+              <table className="stack-narrow">
+                <caption id="audit-caption">Audit entries, newest first ({total})</caption>
                 <thead>
                   <tr>
                     <th scope="col">When</th>
@@ -53,16 +53,20 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
                 <tbody>
                   {items.map((entry) => (
                     <tr key={entry.id}>
-                      <td>
+                      <td data-label="When">
                         <time dateTime={entry.createdAt.toISOString()}>
                           {formatTimestamp(entry.createdAt)}
                         </time>
                       </td>
-                      <td>{entry.actor}</td>
-                      <td>{entry.action}</td>
-                      <td className="comment-text">{entry.resource}</td>
-                      <td>{entry.outcome}</td>
-                      <td className="comment-text">{describeDetail(entry.detail)}</td>
+                      <td data-label="Actor">{entry.actor}</td>
+                      <td data-label="Action">{entry.action}</td>
+                      <td className="comment-text" data-label="Resource">
+                        {entry.resource}
+                      </td>
+                      <td data-label="Outcome">{entry.outcome}</td>
+                      <td className="comment-text" data-label="Details">
+                        {describeDetail(entry.detail)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

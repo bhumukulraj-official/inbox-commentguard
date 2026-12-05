@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <main>
+    <main id="main" tabIndex={-1}>
       <p role="status">Loading comments…</p>
     </main>
   );

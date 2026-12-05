@@ -58,7 +58,7 @@ export default async function QueuePage({ searchParams }: { searchParams: PageSe
   return (
     <>
       <AppHeader current="/queue" csrfToken={csrfToken} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <h1>Review queue</h1>
         <p className="notice">
           Preview only: this does not change anything on Meta. Hide and allow decisions are recorded

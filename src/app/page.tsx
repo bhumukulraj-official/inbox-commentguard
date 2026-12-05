@@ -4,7 +4,7 @@ import { currentActor } from "@/server/auth/current-session";
 export default async function HomePage() {
   const signedIn = (await currentActor()) !== null;
   return (
-    <main className="narrow">
+    <main id="main" tabIndex={-1} className="narrow">
       <h1>CommentGuard</h1>
       <p>Preview only — not connected to Meta.</p>
       <p>

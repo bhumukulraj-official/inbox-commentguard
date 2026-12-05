@@ -27,7 +27,7 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
   return (
     <>
       <AppHeader current="/word-list" csrfToken={csrfToken} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <h1>Word list</h1>
         <p>
           Comments are flagged when they contain an active entry. Each save creates a new version;
@@ -70,9 +70,14 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
             <p>No versions saved yet.</p>
           ) : (
             <>
-              <div className="table-wrap">
-                <table>
-                  <caption>Word-list versions, newest first</caption>
+              <div
+                className="table-wrap"
+                role="region"
+                aria-labelledby="versions-caption"
+                tabIndex={0}
+              >
+                <table className="stack-narrow">
+                  <caption id="versions-caption">Word-list versions, newest first</caption>
                   <thead>
                     <tr>
                       <th scope="col">Version</th>
@@ -85,19 +90,21 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
                   <tbody>
                     {history.items.map((item) => (
                       <tr key={item.id}>
-                        <td>
+                        <td data-label="Version">
                           <Link href={`/word-list?version=${item.version}`}>
                             View version {item.version}
                           </Link>
                         </td>
-                        <td>{item.status === "active" ? "Active" : "Superseded"}</td>
-                        <td>
+                        <td data-label="Status">
+                          {item.status === "active" ? "Active" : "Superseded"}
+                        </td>
+                        <td data-label="Saved">
                           <time dateTime={item.createdAt.toISOString()}>
                             {formatTimestamp(item.createdAt)}
                           </time>
                         </td>
-                        <td>{item.createdBy}</td>
-                        <td>
+                        <td data-label="Saved by">{item.createdBy}</td>
+                        <td data-label="Entries (active)">
                           {item.entryCount} ({item.activeCount})
                         </td>
                       </tr>

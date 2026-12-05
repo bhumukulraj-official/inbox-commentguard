@@ -29,7 +29,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
   return (
     <>
       <AppHeader current="/comments" csrfToken={csrfToken} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <h1>Seeded comments</h1>
         <p>
           {total} comment(s) for this brand page
@@ -50,9 +50,14 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
           </section>
         ) : (
           <>
-            <div className="table-wrap">
-              <table>
-                <caption>Seeded comments, newest first</caption>
+            <div
+              className="table-wrap"
+              role="region"
+              aria-labelledby="comments-caption"
+              tabIndex={0}
+            >
+              <table className="stack-narrow">
+                <caption id="comments-caption">Seeded comments, newest first</caption>
                 <thead>
                   <tr>
                     <th scope="col">Posted</th>
@@ -66,19 +71,19 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.id}>
-                      <td>
+                      <td data-label="Posted">
                         <time dateTime={item.postedAt.toISOString()}>
                           {formatTimestamp(item.postedAt)}
                         </time>
                       </td>
-                      <td>{item.authorLabel}</td>
-                      <td className="comment-text">
+                      <td data-label="Author">{item.authorLabel}</td>
+                      <td className="comment-text" data-label="Comment">
                         <HighlightedText
                           text={item.text}
                           matches={item.classification?.matches ?? []}
                         />
                       </td>
-                      <td>
+                      <td data-label="Flags">
                         {item.classification === null ? (
                           "Not classified"
                         ) : item.classification.matches.length === 0 ? (
@@ -90,8 +95,8 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
                           </>
                         )}
                       </td>
-                      <td>{STATUS_LABELS[item.status]}</td>
-                      <td>{SOURCE_LABELS[item.source]}</td>
+                      <td data-label="Status">{STATUS_LABELS[item.status]}</td>
+                      <td data-label="Source">{SOURCE_LABELS[item.source]}</td>
                     </tr>
                   ))}
                 </tbody>
