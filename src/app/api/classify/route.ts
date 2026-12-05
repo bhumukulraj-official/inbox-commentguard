@@ -11,9 +11,9 @@ const classifySchema = z.strictObject({
 
 export const POST = protectedRoute(
   "classification.run",
-  async ({ actor, body }) => {
+  async ({ actor, body, requestId }) => {
     const { rerun, commentIds } = parseBody(classifySchema, body);
-    return classifyComments(getDb(), actor, { rerun, commentIds });
+    return classifyComments(getDb(), actor, { rerun, commentIds, requestId });
   },
   { mutation: true },
 );

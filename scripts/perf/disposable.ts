@@ -1,5 +1,5 @@
 // Performance scripts truncate and fill tables, so they only run against a throwaway database.
-export const PERF_DATABASE_PREFIX = "cg_perf";
+const PERF_DATABASE_PREFIX = "cg_perf";
 
 // Synthetic account created by generate-data.ts; not a real credential.
 export const PERF_EMAIL = "perf-moderator@example.test";

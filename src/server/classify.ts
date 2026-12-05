@@ -16,6 +16,7 @@ export const MAX_SELECTED_COMMENTS = 500;
 export interface ClassifyOptions {
   rerun: boolean;
   commentIds?: string[];
+  requestId?: string;
 }
 
 export interface ClassifyDependencies {
@@ -150,7 +151,10 @@ export async function classifyComments(
       }
       result.failed += 1;
       result.failedCommentIds.push(comment.id);
-      logError("classification failed for one comment", error, { commentId: comment.id });
+      logError("classification failed for one comment", error, {
+        requestId: options.requestId,
+        commentId: comment.id,
+      });
     }
   }
 
