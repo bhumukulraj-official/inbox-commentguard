@@ -63,12 +63,16 @@ export async function importSeed(db: Db, actor: Actor, raw: unknown): Promise<Se
     });
     const existingIds = new Set(before.map((row) => row.seedCommentId));
 
-    await tx.comment.createMany({
+    // A concurrent import can insert the same IDs after `before` was read; only rows this
+    // transaction inserted count as created.
+    const inserted = await tx.comment.createManyAndReturn({
       data: fixture.comments
         .filter((comment) => !existingIds.has(comment.seedCommentId))
         .map((comment) => ({ ...comment, businessId, source: fixture.source, status: "received" })),
       skipDuplicates: true,
+      select: { seedCommentId: true },
     });
+    const insertedIds = new Set(inserted.map((row) => row.seedCommentId));
 
     const rows = await tx.comment.findMany({
       where: { businessId, seedCommentId: { in: seedIds } },
@@ -77,7 +81,7 @@ export async function importSeed(db: Db, actor: Actor, raw: unknown): Promise<Se
     const bySeedId = new Map(rows.map((row) => [row.seedCommentId, row]));
     const comments = seedIds.flatMap((seedCommentId) => {
       const row = bySeedId.get(seedCommentId);
-      return row ? [{ ...row, created: !existingIds.has(seedCommentId) }] : [];
+      return row ? [{ ...row, created: insertedIds.has(seedCommentId) }] : [];
     });
     const created = comments.filter((comment) => comment.created).length;
     const result: SeedImportResult = {
