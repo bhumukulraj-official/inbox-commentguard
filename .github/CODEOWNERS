@@ -1,0 +1,7 @@
+# Replace @bhumukulraj-official with the client's reviewers at handover.
+/.github/                    @bhumukulraj-official
+/prisma/                     @bhumukulraj-official
+/AGENTS.md                   @bhumukulraj-official
+/src/server/auth/            @bhumukulraj-official
+/src/domain/permissions.ts   @bhumukulraj-official
+/scripts/ci/                 @bhumukulraj-official
