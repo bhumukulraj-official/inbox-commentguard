@@ -17,7 +17,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 21-feature-F2 | Build | DONE | | CG-F2-P, CG-F2-F, CG-X-VR1 support: normaliseEntry/validateEntrySet, saveWordList (new version per save, superseded kept, 409 stale, idempotent, audited, never classifies), /api/word-list, /word-list editor + history; 105 unit, 108 integration, 9 e2e |
 | 22-feature-F3 | Build | DONE | | CG-F3-P, CG-F3-F, CG-X-MT1, CG-X-VR1, CG-X-ST1 (received/classified/queued): findMatches (no regex, length-preserving fold, overlaps), statusAfterClassification, classifyComments (per-comment tx as worker, idempotent per version, failures isolated), /api/classify, highlight from offsets; matcher mutations caught |
 | 23-feature-F4 | Build | DONE | | CG-F4-P, CG-F4-F, CG-X-ST1, CG-X-AU1: applyAction transition table, decide/recordAppeal/resolveAppeal (row lock, classification + last-decision guard -> 409, idempotent, append-only, audited), /api/decisions, /api/appeals, /queue (3 views, history), /audit; no outbound HTTP; 177 unit, 149 integration, 15 e2e (x3 stable) |
-| 33-files-and-storage | Build | NOT STARTED | | fixture loading hardening, optional export |
+| 33-files-and-storage | Build | DONE | | part A only (GAP-05 closed: no export; part B not built). realpath containment, regular file, size cap from limits before read, strict UTF-8 (no NUL), nesting-depth prescan, hostile content inert and unlogged, <bdi> isolation; CG-F1-F, CG-X-SC2 |
 | 38-ui-states-and-a11y | Build | NOT STARTED | | |
 | 39-privacy-consent-retention | Build | NOT STARTED | | |
 | 50-unit-test-gap-pass | Test | NOT STARTED | | |
