@@ -51,7 +51,7 @@ Each `PASS` names representative proving tests that ran above. Every test whose 
 | CG-X-AU1 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:15Z (integration) | 10 tests. `tests/integration/moderation/moderation.test.ts :: append-only and audit (CG-X-AU1) > refuses to change or delete decisions and audit entries`; `... > audits each decision and appeal with actor and IDs but no reason text`; `tests/integration/schema/constraints.test.ts :: append-only decisions and audit (CG-X-AU1) > rejects UPDATE of a moderation decision`; `tests/integration/concurrency/resilience.test.ts :: audit ordering under an injected clock (CG-X-AU1) > orders entries by timestamp then ID, newest first, even when timestamps tie` | PENDING |
 | CG-X-SC1 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:15Z (integration), 18:30:25Z (E2E) | 40 tests. `tests/integration/permissions/route-guard.test.ts :: authorize (CG-X-SC1) > denies worker ...`; `tests/integration/security/access-matrix.test.ts` (role × route matrix); `tests/integration/security/cross-business.test.ts` (reads and writes on all business-scoped tables); `tests/e2e/security-hostile.spec.ts :: anonymous visitor is sent to sign in from every page and sees no data (CG-X-SC1)` | PENDING |
 | CG-X-SC2 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:10Z (unit), 18:28:15Z (integration), 18:31:58Z (static scans) | 7 tests plus CI scans. `tests/unit/seed-fixture.test.ts :: parseSeedFixture > accepts the repository synthetic fixture (CG-F1-P, CG-X-SC2)`; `tests/integration/security/input-and-payload.test.ts :: logs and outbound traffic (§S3, CG-X-SC2) > no flow opens a connection to any host other than the database`; `... > source contains no social-platform host, token variable or HTTP client call (CG-X-SC2)`; `scripts/ci/forbidden-hosts.ts`, `secret-scan.ts` | PENDING |
-| CG-X-OP1 | synthetic-v1, e2e-invalid | local stand-in for staging (not client staging; GAP-04 open) | none — no provider | PARTIAL: staging smoke | 2026-12-05 20:03:32Z | `scripts/ops/staging-smoke.ts`: 22 checks PASS, S20 covered by integration tests; see "Local staging smoke" below. Client staging behind HTTPS not run (no host). Backup restore belongs to `71` | PENDING |
+| CG-X-OP1 | synthetic-v1, e2e-invalid | local stand-in for staging (not client staging; GAP-04 open) | none — no provider | PARTIAL: staging smoke, restore drill | 2026-12-05 20:03:32Z (smoke), 20:10:59Z (restore drill) | `scripts/ops/staging-smoke.ts`: 22 checks PASS, S20 covered by integration tests; see "Local staging smoke". Restore drill PASS with `scripts/restore-verify.ts` (tested by `tests/integration/ops/restore-verify.test.ts`, 4 tests); see "Local restore drill". Client staging behind HTTPS and a client-run restore not done (no host) | PENDING |
 | CG-X-RG1 | — | — | none — no provider | NOT RUN | — | Release-gate audit belongs to `73`; client approvals are not recorded by agents | PENDING |
 
 ## Classification evidence (hand-checked)
@@ -126,6 +126,36 @@ An appeal resolved by overturning is proved by `tests/e2e/f4-moderation.spec.ts 
 | S24 server log | PASS | 7 log lines; none of the 12 comment texts, 12 author labels, the multi-word and Devanagari entries, or the smoke password present. The only JSON lines were two `access denied` warnings with request ID, code and action |
 
 No social-platform request: both server processes ran with a Node preload that recorded every outbound socket connection and DNS lookup. The capture for the whole smoke window holds 6 connections, all to `127.0.0.1:54329` (the database), and no DNS lookup. A self-test of the same preload recorded a `fetch` call's connection and DNS lookup, so the hook does see HTTP clients. Next.js telemetry was left at its default for this run and made no connection from `next start`.
+
+## Local restore drill (CG-X-OP1, restore half)
+
+**Label: local.** Run by the build agent (an AI), not by the client's technical contact, on the disposable PostgreSQL cluster. The source was the local staging database after the smoke above (synthetic data only). Procedure: `docs/operations/RUNBOOK.md`, "Restore into an isolated database".
+
+| Step | Command | Result |
+|---|---|---|
+| Tools | `pg_dump` / `pg_restore` 17.12; server 17.12; commit `eb2fc7d` | — |
+| 1 Backup | `pg_dump -Fc -d cg_staging -f cg_staging-drill-20261205T201059Z.dump` | exit 0, 0.21 s, 40,916 bytes, 88 table-of-contents entries |
+| 2 Isolated database | `createdb cg_restore_drill` equivalent; public tables before restore | 0 |
+| 3 Restore | `pg_restore --no-owner --exit-on-error -d cg_restore_drill <dump>` | exit 0, 1.29 s |
+| 4 Verify | `RESTORE_DATABASE_URL=<restored> npx tsx scripts/restore-verify.ts` | exit 0, 1.42 s; all 8 checks PASS: migrations `20261205000000_init`, `20261205000100_moderator_session`; 9 unique keys; both append-only triggers enabled; 8 foreign keys; 0 orphaned decisions or classifications; 0 version mismatches |
+| 4b Compare | same command on the source | counts identical |
+| 5 Trace by ID | `--trace-comment <c-002 id>` on source and restore | identical output (below) |
+| 6 Behaviour | `UPDATE "ModerationDecision"` on the restore | refused: "ModerationDecision is append-only" |
+| 7 App on restore | `next start` with `DATABASE_URL` = restore | readiness 200 `ready`; sign-in 200; 12 comments listed |
+
+Counts on the restored database: Business 1, Moderator 1, Comment 12, WordList 1, WordEntry 4, Classification 12, ModerationDecision 1, Appeal 0, AuditEntry 24, IdempotencyKey 2, Session 1.
+
+By-ID check (IDs, versions and statuses only):
+
+| Record | ID | Detail |
+|---|---|---|
+| Seed comment | `1a06076d-4187-4dac-b0e0-3de3550aabf9` | `c-002`, source `synthetic`, status `hidden_or_allowed` |
+| Word list | `0be230e7-b432-466d-b49c-914dfb9e6f4d` | version 1, `active`, 4 entries |
+| Classification | `0618b575-17a5-4f04-86c3-719fc5da1443` | word-list version 1, `flagged`, 1 match |
+| Moderation decision | `30691f49-9d84-464f-aa2e-b95e835f6e7b` | `hide`, based on the classification above, no appeal |
+| Audit actions on the comment | — | `classification.create`, `decision.create` |
+
+Drill window 2026-12-05 20:10:59Z to 20:11:07Z (about 8 s end to end, including both verify runs). Not exercised: backup encryption and off-host storage (client-supplied), and a restore by the client's technical contact on client infrastructure. The script's own tests passed on a consistent database and failed as expected on a database with a decision pointing at a missing classification and on one missing an append-only trigger (`tests/integration/ops/restore-verify.test.ts`).
 
 ## Handover evidence
 

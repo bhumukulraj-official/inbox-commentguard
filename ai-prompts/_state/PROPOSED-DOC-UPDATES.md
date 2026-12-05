@@ -22,3 +22,10 @@ Agents do not edit `docs/`. Each entry proposes a change for a human owner to ac
   - Env list: add the optional `GRIEVANCE_CONTACT`.
   - Last line: "Support contact, production URL, observability destination and production recovery test results are required at handover and currently **not supplied**. Commands and health paths: `STAGING_AND_RELEASE.md`."
 - **Owner to decide:** studio lead and client technical contact.
+
+## 3. `docs/operations/DEPLOYMENT.md` → link the drilled runbook (from `71`, 2026-12-05)
+
+- **Where:** "Backups, retention and recovery ownership" and "Minimal incident runbook".
+- **Why:** `docs/operations/RUNBOOK.md` now holds the backup and restore procedure, the four incident playbooks with first actions, rotation steps and breach steps marked for counsel, and a restore was drilled locally (`TEST_EVIDENCE.md`, `CG-X-OP1`). DEPLOYMENT.md does not point to it.
+- **Proposed text:** add at the end of "Backups, retention and recovery ownership": "Procedure and verification: `RUNBOOK.md` (`scripts/restore-verify.ts` checks a restored database read-only). A local drill passed on 2026-12-05; a restore on client infrastructure is still owed." Add at the start of "Minimal incident runbook": "Step-by-step playbooks: `RUNBOOK.md`."
+- **Owner to decide:** client technical contact and studio lead.
