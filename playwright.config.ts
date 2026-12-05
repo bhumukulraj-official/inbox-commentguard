@@ -27,6 +27,9 @@ export const e2eEnv: Record<string, string> = {
   GRIEVANCE_CONTACT: "grievance@example.test",
 };
 
+// A second server on the same database whose fixture is invalid (CG-F1-F visible half).
+export const INVALID_FIXTURE_ORIGIN = "http://localhost:3101";
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: false,
@@ -40,11 +43,24 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: `npx next start -p ${port}`,
-    url: `http://localhost:${port}/`,
-    reuseExistingServer: false,
-    env: e2eEnv,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `npx next start -p ${port}`,
+      url: `http://localhost:${port}/`,
+      reuseExistingServer: false,
+      env: e2eEnv,
+      timeout: 120_000,
+    },
+    {
+      command: "npx next start -p 3101",
+      url: `${INVALID_FIXTURE_ORIGIN}/`,
+      reuseExistingServer: false,
+      env: {
+        ...e2eEnv,
+        APP_ORIGIN: INVALID_FIXTURE_ORIGIN,
+        SEED_FIXTURE_PATH: "fixtures/e2e-invalid.synthetic.json",
+      },
+      timeout: 120_000,
+    },
+  ],
 });

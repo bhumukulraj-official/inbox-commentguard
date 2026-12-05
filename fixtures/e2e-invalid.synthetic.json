@@ -1,0 +1,12 @@
+{
+  "source": "live-meta",
+  "fixtureId": "e2e-invalid",
+  "comments": [
+    {
+      "seedCommentId": "bad id!",
+      "authorLabel": "Synthetic User",
+      "text": "Synthetic comment in a deliberately invalid fixture",
+      "postedAt": "yesterday"
+    }
+  ]
+}
