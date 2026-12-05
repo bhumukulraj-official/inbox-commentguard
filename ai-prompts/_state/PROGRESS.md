@@ -6,8 +6,8 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 
 | Prompt | Stage | Status | Commit / PR | Notes |
 |---|---|---|---|---|
-| 10-discovery-spec-lock | Start | NOT STARTED | | |
-| 11-plan | Start | NOT STARTED | | |
+| 10-discovery-spec-lock | Start | DONE | | SPEC-LOCK written; owner approved defaults 2026-12-05 |
+| 11-plan | Start | DONE | | PLAN approved by bhumukulraj 2026-12-05 |
 | 12-scaffold | Start | NOT STARTED | | |
 | 13-ci-guardrails | Start | NOT STARTED | | |
 | 14-data-model | Start | NOT STARTED | | |
