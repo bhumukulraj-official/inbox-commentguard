@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type ApiFieldError, sendJson } from "../client-api";
 
 interface SeedResult {
@@ -15,6 +15,10 @@ export function LoadSeedButton({ csrfToken }: { csrfToken: string }) {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<{ message: string; details: ApiFieldError[] } | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   async function loadSeed() {
     setPending(true);
@@ -30,7 +34,6 @@ export function LoadSeedButton({ csrfToken }: { csrfToken: string }) {
       return;
     }
     setError({ message: result.message, details: result.details });
-    requestAnimationFrame(() => errorRef.current?.focus());
   }
 
   return (

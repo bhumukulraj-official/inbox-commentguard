@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useId, useEffect, useRef, useState } from "react";
 import { type ApiFieldError, sendJson } from "../client-api";
 
 interface Row {
@@ -44,6 +44,10 @@ export function WordListEditor({ csrfToken, baseVersion, initialEntries, maxEntr
   const [fieldErrors, setFieldErrors] = useState<ApiFieldError[]>([]);
   const idempotencyKey = useRef<string | null>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
   const draftRef = useRef<HTMLInputElement>(null);
 
   function change(next: Row[]) {
@@ -90,7 +94,6 @@ export function WordListEditor({ csrfToken, baseVersion, initialEntries, maxEntr
     }
     setError({ message: result.message, stale: result.status === 409 });
     setFieldErrors(result.details);
-    requestAnimationFrame(() => errorRef.current?.focus());
   }
 
   const listErrors = fieldErrors.filter((item) => !/^entries\.\d+\.value$/.test(item.field));

@@ -4,6 +4,8 @@ import { SignOutButton } from "./sign-out-button";
 const NAV = [
   { href: "/comments", label: "Comments" },
   { href: "/word-list", label: "Word list" },
+  { href: "/queue", label: "Review queue" },
+  { href: "/audit", label: "Audit trail" },
 ] as const;
 
 export type NavPath = (typeof NAV)[number]["href"];

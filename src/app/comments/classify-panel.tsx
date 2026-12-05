@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendJson } from "../client-api";
 
 interface ClassifyResult {
@@ -34,6 +34,10 @@ export function ClassifyPanel({ csrfToken }: { csrfToken: string }) {
   const [error, setError] = useState<string | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
+
   async function run(rerun: boolean) {
     setPending(true);
     setStatus(null);
@@ -46,7 +50,6 @@ export function ClassifyPanel({ csrfToken }: { csrfToken: string }) {
       return;
     }
     setError(result.message);
-    requestAnimationFrame(() => errorRef.current?.focus());
   }
 
   return (

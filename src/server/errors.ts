@@ -5,6 +5,7 @@ export type ErrorCode =
   | "csrf_failed"
   | "not_found"
   | "stale_version"
+  | "invalid_transition"
   | "conflict"
   | "payload_too_large"
   | "rate_limited"
@@ -60,6 +61,12 @@ export class NotFoundError extends AppError {
 export class StaleVersionError extends AppError {
   constructor(message = "This changed since you loaded it. Refresh and try again.") {
     super("stale_version", 409, message);
+  }
+}
+
+export class InvalidTransitionError extends AppError {
+  constructor(message: string) {
+    super("invalid_transition", 409, message);
   }
 }
 

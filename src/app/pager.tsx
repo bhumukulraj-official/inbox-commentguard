@@ -11,7 +11,8 @@ interface PagerProps {
 export function Pager({ basePath, page, pageSize, total, label }: PagerProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
-  const href = (target: number) => `${basePath}?page=${target}&pageSize=${pageSize}`;
+  const join = basePath.includes("?") ? "&" : "?";
+  const href = (target: number) => `${basePath}${join}page=${target}&pageSize=${pageSize}`;
   return (
     <nav aria-label={label} className="pager">
       {page > 1 ? <Link href={href(page - 1)}>Previous page</Link> : <span />}

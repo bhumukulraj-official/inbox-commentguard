@@ -38,6 +38,24 @@ export async function resetWithModerator(): Promise<{ businessId: string }> {
   });
 }
 
+// Loads the synthetic fixture, saves a word list and classifies, through the UI.
+export async function seedAndClassify(page: Page, words: string[]): Promise<void> {
+  await page.goto("/comments");
+  await page.getByRole("button", { name: "Load seed fixture" }).click();
+  await expect(page.getByRole("status")).toContainText("Loaded 12");
+  await page.goto("/word-list");
+  const draft = page.getByLabel("New entry (word or phrase)");
+  for (const word of words) {
+    await draft.fill(word);
+    await page.keyboard.press("Enter");
+  }
+  await page.getByRole("button", { name: "Save as new version" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved version");
+  await page.goto("/comments");
+  await page.getByRole("button", { name: "Classify new comments" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Classified" })).toBeVisible();
+}
+
 export async function signIn(page: Page): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Email").fill(E2E_EMAIL);
