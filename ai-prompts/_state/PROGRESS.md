@@ -8,7 +8,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 |---|---|---|---|---|
 | 10-discovery-spec-lock | Start | DONE | | SPEC-LOCK written; owner approved defaults 2026-12-05 |
 | 11-plan | Start | DONE | | PLAN approved by bhumukulraj 2026-12-05 |
-| 12-scaffold | Start | NOT STARTED | | |
+| 12-scaffold | Start | DONE | | 8 scripts green; effect override 3.22.6 for prisma CLI advisory; .cursorignore blocked by workspace permissions (human task) |
 | 13-ci-guardrails | Start | NOT STARTED | | |
 | 14-data-model | Start | NOT STARTED | | |
 | 15-auth-permissions | Start | NOT STARTED | | |
@@ -65,4 +65,8 @@ IDs `CG-F1-P` … `CG-F4-F` come from `docs/engineering/TESTING_STRATEGY.md`. ID
 
 ## Decisions and deviations
 
-(empty)
+- 2026-12-05 (`12`): TypeScript pinned to 6.0.3 and ESLint to 9.x because `typescript-eslint` and `eslint-config-next` 16.5 do not support TypeScript 7. Prisma pinned to 7.10.1 (the registry `latest` tag is an 8.0 release candidate).
+- 2026-12-05 (`12`): `npm audit` reported GHSA-7589-6fvf-x4pw (high) in `effect` ≤3.22.0 via the Prisma CLI (`@prisma/config`). Added `overrides.effect = 3.22.6` (same major, patched). Audit clean.
+- 2026-12-05 (`12`): No scaffold placeholder test was added; the env-schema unit tests are the first real tests.
+- 2026-12-05 (`12`): `.cursorignore` could not be written: the agent's file permissions block it. Human task: create it with `.env*` (except `.env.example`), `*.pem`, `*.key`, credential files.
+- 2026-12-05 (`12`): `SEED_FIXTURE_PATH` resolves inside the project `fixtures/` directory. Added optional `GRIEVANCE_CONTACT` config for `39`.

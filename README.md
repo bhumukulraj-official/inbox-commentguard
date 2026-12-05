@@ -14,3 +14,45 @@
 5. [engineering/TESTING_STRATEGY.md](docs/engineering/TESTING_STRATEGY.md) — Pass/fail acceptance cases and release gate.
 6. [operations/DEPLOYMENT.md](docs/operations/DEPLOYMENT.md) — Environment, integration onboarding, deployment, backups and incident response.
 7. [handover/HANDOVER.md](docs/handover/HANDOVER.md) — Delivery evidence, ownership transfer and unresolved decisions.
+
+## Run the app
+
+Preview only: nothing in this application calls Meta or any social platform.
+
+### Prerequisites
+- Node.js 22 LTS (`.nvmrc`) and npm.
+- PostgreSQL 15 or newer. Integration and E2E tests need a disposable server where a throwaway database may be created and dropped (`TEST_DATABASE_ADMIN_URL`); never point it at a shared database.
+
+### Install
+```sh
+npm ci
+cp .env.example .env   # then replace every fake value
+npm run db:generate
+```
+
+### Database
+```sh
+npm run db:migrate      # prisma migrate deploy (back up first outside development)
+npm run db:seed         # synthetic business + word list only; no credentials
+npm run create-moderator -- --email moderator@example.test   # password is read interactively
+```
+
+### Run
+```sh
+npm run dev             # development
+npm run build && npm run start   # production build
+```
+
+### Checks
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test                                   # unit
+TEST_DATABASE_ADMIN_URL=... npm run test:integration
+TEST_DATABASE_ADMIN_URL=... npm run test:e2e   # builds, then runs Playwright
+npm run audit
+```
+
+### Not built (from `docs/product/SCOPE.md`)
+All-platform moderation, guaranteed abuse detection, autonomous FAQ replies, live Meta publishing/moderation and Meta app review. Also excluded: native mobile apps, enterprise multi-tenancy, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.

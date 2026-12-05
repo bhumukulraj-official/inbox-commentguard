@@ -19,3 +19,11 @@ coverage/
 # Local tooling
 .cache/
 tmp/
+
+# Next.js and test output
+.next/
+next-env.d.ts
+*.tsbuildinfo
+src/generated/
+playwright-report/
+test-results/
