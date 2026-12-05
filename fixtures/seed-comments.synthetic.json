@@ -1,0 +1,86 @@
+{
+  "source": "synthetic",
+  "fixtureId": "synthetic-v1",
+  "comments": [
+    {
+      "seedCommentId": "c-001",
+      "authorLabel": "Synthetic User 01",
+      "text": "This serum changed my skin, thank you!",
+      "postedAt": "2026-11-01T09:00:00Z",
+      "postRef": "post-launch-01"
+    },
+    {
+      "seedCommentId": "c-002",
+      "authorLabel": "Synthetic User 02",
+      "text": "SCAM alert, do not buy from this page",
+      "postedAt": "2026-11-01T09:05:00Z",
+      "postRef": "post-launch-01"
+    },
+    {
+      "seedCommentId": "c-003",
+      "authorLabel": "Synthetic User 03",
+      "text": "These scammers keep posting links",
+      "postedAt": "2026-11-01T09:10:00Z",
+      "postRef": "post-launch-01"
+    },
+    {
+      "seedCommentId": "c-004",
+      "authorLabel": "Synthetic User 04",
+      "text": "Get FREE followers now!!! visit my profile",
+      "postedAt": "2026-11-01T09:15:00Z",
+      "postRef": "post-launch-01"
+    },
+    {
+      "seedCommentId": "c-005",
+      "authorLabel": "Synthetic User 05",
+      "text": "Is this spam? (asking for a friend)",
+      "postedAt": "2026-11-01T09:20:00Z"
+    },
+    {
+      "seedCommentId": "c-006",
+      "authorLabel": "Synthetic User 06",
+      "text": "Delivery took 3 days, packaging was great.",
+      "postedAt": "2026-11-01T09:25:00Z"
+    },
+    {
+      "seedCommentId": "c-007",
+      "authorLabel": "Synthetic User 07",
+      "text": "यह उत्पाद धोखा है",
+      "postedAt": "2026-11-01T09:30:00Z",
+      "postRef": "post-launch-02"
+    },
+    {
+      "seedCommentId": "c-008",
+      "authorLabel": "Synthetic User 08",
+      "text": "Ce produit est génial, merci",
+      "postedAt": "2026-11-01T09:35:00Z",
+      "postRef": "post-launch-02"
+    },
+    {
+      "seedCommentId": "c-009",
+      "authorLabel": "Synthetic User 09",
+      "text": "free   followers are not real",
+      "postedAt": "2026-11-01T09:40:00Z",
+      "postRef": "post-launch-02"
+    },
+    {
+      "seedCommentId": "c-010",
+      "authorLabel": "Synthetic User 10",
+      "text": "SCAM alert, do not buy from this page",
+      "postedAt": "2026-11-01T09:45:00Z",
+      "postRef": "post-launch-02"
+    },
+    {
+      "seedCommentId": "c-011",
+      "authorLabel": "Synthetic User 11",
+      "text": "<b>Great</b> colour range <script>alert(1)</script>",
+      "postedAt": "2026-11-01T09:50:00Z"
+    },
+    {
+      "seedCommentId": "c-012",
+      "authorLabel": "Synthetic User 12",
+      "text": "Spamming the comments with sp4m again",
+      "postedAt": "2026-11-01T09:55:00Z"
+    }
+  ]
+}

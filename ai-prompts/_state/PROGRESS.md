@@ -10,7 +10,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 11-plan | Start | DONE | | PLAN approved by bhumukulraj 2026-12-05 |
 | 12-scaffold | Start | DONE | | 8 scripts green; effect override 3.22.6 for prisma CLI advisory; .cursorignore blocked by workspace permissions (human task) |
 | 13-ci-guardrails | Start | DONE | | workflow + 6 checks; actions SHA-pinned; branch protection is a human task |
-| 14-data-model | Start | NOT STARTED | | |
+| 14-data-model | Start | DONE | | schema + init migration (CHECKs, partial uniques, append-only triggers); 17 constraint tests; seed idempotent |
 | 15-auth-permissions | Start | NOT STARTED | | |
 | 16-cross-cutting-foundations | Start | NOT STARTED | | runs before any 20+ prompt |
 | 20-feature-F1 | Build | NOT STARTED | | golden example |

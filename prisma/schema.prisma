@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CommentStatus {
+  received
+  classified
+  queued
+  hidden_or_allowed
+  appealed
+}
+
+enum SeedSource {
+  synthetic
+  client_approved
+}
+
+enum WordListStatus {
+  active
+  superseded
+}
+
+enum ClassificationStatus {
+  flagged
+  unflagged
+}
+
+enum DecisionKind {
+  hide
+  allow
+  unhide
+}
+
+enum AppealStatus {
+  open
+  upheld
+  overturned
+}
+
+enum AuditOutcome {
+  success
+  denied
+  failed
+}
+
+model Business {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  comments        Comment[]
+  wordLists       WordList[]
+  wordEntries     WordEntry[]
+  classifications Classification[]
+  decisions       ModerationDecision[]
+  appeals         Appeal[]
+  auditEntries    AuditEntry[]
+  idempotencyKeys IdempotencyKey[]
+}
+
+/// CG-03: text bound 2000 characters, seed comment ID 64, author label 100, post reference 200.
+model Comment {
+  id            String        @id @default(uuid()) @db.Uuid
+  businessId    String        @db.Uuid
+  seedCommentId String        @db.VarChar(64)
+  source        SeedSource
+  authorLabel   String        @db.VarChar(100)
+  text          String        @db.VarChar(2000)
+  postedAt      DateTime      @db.Timestamptz(3)
+  postRef       String?       @db.VarChar(200)
+  status        CommentStatus @default(received)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  business        Business             @relation(fields: [businessId], references: [id])
+  classifications Classification[]
+  decisions       ModerationDecision[]
+  appeals         Appeal[]
+
+  @@unique([businessId, seedCommentId])
+  @@index([businessId, status])
+  @@index([businessId, postedAt(sort: Desc), id])
+}
+
+/// One active list per business (partial unique index in the migration). Each edit creates a new version.
+model WordList {
+  id         String         @id @default(uuid()) @db.Uuid
+  businessId String         @db.Uuid
+  version    Int
+  status     WordListStatus
+  createdBy  String         @db.VarChar(100)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+
+  business        Business         @relation(fields: [businessId], references: [id])
+  entries         WordEntry[]
+  classifications Classification[]
+
+  @@unique([businessId, version])
+}
+
+/// CG-04: value is 1..100 characters after trim; duplicates rejected per list after trim and lower-casing.
+model WordEntry {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  wordListId String   @db.Uuid
+  value      String   @db.VarChar(100)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  business Business @relation(fields: [businessId], references: [id])
+  wordList WordList @relation(fields: [wordListId], references: [id])
+
+  @@index([wordListId])
+  @@index([businessId])
+}
+
+/// matches holds [{ entry, start, end }] with zero-based UTF-16 offsets (GAP-03).
+model Classification {
+  id              String               @id @default(uuid()) @db.Uuid
+  businessId      String               @db.Uuid
+  commentId       String               @db.Uuid
+  wordListId      String               @db.Uuid
+  wordListVersion Int
+  status          ClassificationStatus
+  matches         Json
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
+
+  business  Business             @relation(fields: [businessId], references: [id])
+  comment   Comment              @relation(fields: [commentId], references: [id])
+  wordList  WordList             @relation(fields: [wordListId], references: [id])
+  decisions ModerationDecision[]
+
+  @@unique([commentId, wordListVersion])
+  @@index([wordListId])
+  @@index([businessId])
+}
+
+/// Append-only (trigger). The only permitted update is a retention redaction that sets reason to NULL once.
+model ModerationDecision {
+  id               String       @id @default(uuid()) @db.Uuid
+  businessId       String       @db.Uuid
+  commentId        String       @db.Uuid
+  classificationId String       @db.Uuid
+  appealId         String?      @db.Uuid
+  decision         DecisionKind
+  reason           String?      @db.VarChar(500)
+  actor            String       @db.VarChar(100)
+  createdAt        DateTime     @default(now()) @db.Timestamptz(3)
+  redactedAt       DateTime?    @db.Timestamptz(3)
+
+  business       Business       @relation(fields: [businessId], references: [id])
+  comment        Comment        @relation(fields: [commentId], references: [id])
+  classification Classification @relation(fields: [classificationId], references: [id])
+  appeal         Appeal?        @relation(fields: [appealId], references: [id])
+
+  @@index([commentId, createdAt])
+  @@index([classificationId])
+  @@index([appealId])
+  @@index([businessId])
+}
+
+/// CG-05: one open appeal per comment (partial unique index in the migration).
+model Appeal {
+  id         String       @id @default(uuid()) @db.Uuid
+  businessId String       @db.Uuid
+  commentId  String       @db.Uuid
+  status     AppealStatus @default(open)
+  reason     String?      @db.VarChar(500)
+  createdBy  String       @db.VarChar(100)
+  resolvedBy String?      @db.VarChar(100)
+  resolvedAt DateTime?    @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @db.Timestamptz(3)
+
+  business  Business             @relation(fields: [businessId], references: [id])
+  comment   Comment              @relation(fields: [commentId], references: [id])
+  decisions ModerationDecision[]
+
+  @@index([commentId])
+  @@index([businessId])
+}
+
+/// Append-only (trigger). Never holds comment text, author labels, matched text or reasons.
+model AuditEntry {
+  id         String       @id @default(uuid()) @db.Uuid
+  businessId String       @db.Uuid
+  actor      String       @db.VarChar(100)
+  action     String       @db.VarChar(64)
+  resource   String       @db.VarChar(200)
+  outcome    AuditOutcome
+  detail     Json?
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+
+  business Business @relation(fields: [businessId], references: [id])
+
+  @@index([businessId, createdAt, id])
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid()) @db.Uuid
+  businessId     String   @db.Uuid
+  actor          String   @db.VarChar(100)
+  scope          String   @db.VarChar(64)
+  key            String   @db.VarChar(100)
+  requestHash    String   @db.VarChar(64)
+  responseStatus Int
+  responseBody   Json
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  business Business @relation(fields: [businessId], references: [id])
+
+  @@unique([businessId, actor, scope, key])
+}
