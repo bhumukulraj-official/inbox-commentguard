@@ -3,6 +3,7 @@ import type { z } from "zod";
 import type { Action } from "@/domain/permissions";
 import type { Actor } from "@/server/auth/actor";
 import { authorize } from "@/server/auth/authorize";
+import { writeRateLimiter } from "@/server/auth/rate-limit";
 import { SESSION_COOKIE, isValidCsrf, resolveSession } from "@/server/auth/session";
 import { recordAudit } from "@/server/audit";
 import { getDb } from "@/server/db";
@@ -12,6 +13,7 @@ import {
   CsrfError,
   ForbiddenError,
   PayloadTooLargeError,
+  RateLimitedError,
   UnauthenticatedError,
   ValidationError,
   toEnvelope,
@@ -119,6 +121,11 @@ export function protectedRoute(
       if (options.mutation) {
         assertSameOrigin(request);
         if (!isValidCsrf(token ?? "", request.headers.get(CSRF_HEADER))) throw new CsrfError();
+        if (!writeRateLimiter.hit(`write:${authenticated.label}`)) {
+          throw new RateLimitedError(
+            "Too many changes in a short time. Wait a minute and try again.",
+          );
+        }
       }
       const searchParams = request.nextUrl.searchParams;
       const body = options.mutation ? await readJsonBody(request) : undefined;

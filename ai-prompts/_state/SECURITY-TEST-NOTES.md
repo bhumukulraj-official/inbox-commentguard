@@ -23,7 +23,7 @@ Run: `TEST_DATABASE_ADMIN_URL=… npx vitest run --config vitest.integration.con
 | §S1 / §S3 payloads | No route response or header contains an Argon2 hash, `passwordHash`, the session secret, a connection string, a stack trace, SQL or Prisma internals | `input-and-payload.test.ts` | PASS |
 | ADR-003 sessions | Same generic login failure for unknown email and wrong password; cookie is HttpOnly, Secure, SameSite=Lax, Path=/; cookie fails after logout | `input-and-payload.test.ts` | PASS |
 | ADR-003 login rate limit | Repeated failures from one address reach 429 with the envelope | `input-and-payload.test.ts` | PASS |
-| §S1 write rate limit | A burst of 200 writes from one session should reach 429 | `input-and-payload.test.ts` | **FAIL — finding F-53-1** |
+| §S1 write rate limit | A burst of 200 writes from one session should reach 429 | `input-and-payload.test.ts` | FAIL at `00aa54c` (finding F-53-1); PASS after the `90` fix |
 | §S3 logs | With `LOG_LEVEL=debug`, logs from seed, classify, decide, denied, login and oversize flows contain no fixture text, author labels, reasons, passwords, session tokens or secrets | `input-and-payload.test.ts` | PASS |
 | CG-X-SC2 outbound | No `fetch`, `http.request` or `https.request`; sockets only to the database host | `input-and-payload.test.ts` | PASS |
 | CG-X-SC2 static | No Graph/Instagram/X hosts, platform token variables, `access_token`, literal-URL `fetch` or `node:http(s)` import in `src/` | `input-and-payload.test.ts` | PASS |
@@ -34,7 +34,7 @@ Run: `TEST_DATABASE_ADMIN_URL=… npx vitest run --config vitest.integration.con
 
 | ID | Severity | Test | Finding | Status |
 | --- | --- | --- | --- | --- |
-| F-53-1 | Medium | `write endpoints are rate limited for a burst from one session (§S1 abuse limits)` | `02-STANDARDS.md` §S1 asks for rate limits on login and on write endpoints. Only login is limited; 200 rapid writes from one session all succeeded. Impact is limited (one moderator, authenticated, CSRF-protected), but a stolen session or a stuck client could flood the audit trail and database. | Open: handed to `90-bugfix.md` |
+| F-53-1 | Medium | `write endpoints are rate limited for a burst from one session (§S1 abuse limits)` | `02-STANDARDS.md` §S1 asks for rate limits on login and on write endpoints. Only login is limited; 200 rapid writes from one session all succeeded. Impact is limited (one moderator, authenticated, CSRF-protected), but a stolen session or a stuck client could flood the audit trail and database. | Fixed via `90-bugfix.md`: `protectedRoute` applies a fixed window of 120 writes per minute per signed-in actor after the CSRF check (`src/server/auth/rate-limit.ts`), returning 429 `rate_limited`. Sibling check: login already limited; all other writes go through `protectedRoute`; GET routes are unlimited (reads are paginated and capped). |
 
 No cross-business leak was found.
 

@@ -35,3 +35,12 @@ export const loginRateLimiter = createRateLimiter({
   limit: LOGIN_ATTEMPT_LIMIT,
   windowMs: LOGIN_WINDOW_MS,
 });
+
+// §S1 abuse limits: one moderator working by hand stays far below this.
+export const WRITE_LIMIT = 120;
+export const WRITE_WINDOW_MS = 60 * 1000;
+
+export const writeRateLimiter = createRateLimiter({
+  limit: WRITE_LIMIT,
+  windowMs: WRITE_WINDOW_MS,
+});
