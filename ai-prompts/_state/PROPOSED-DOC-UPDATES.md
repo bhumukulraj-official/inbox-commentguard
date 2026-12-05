@@ -67,3 +67,14 @@ Agents do not edit `docs/`. Each entry proposes a change for a human owner to ac
 - **Why:** Next.js 16.5 appends managed blocks to `AGENTS.md` (a protected file) each time `npm run dev` starts; the start-up log says "Set `agentRules: false` in next.config to disable" (`node_modules/next/dist/server/lib/start-server.js`). The change was reverted and not committed. The upgrade notice block is controlled separately by `experimental.agentUpgrade` (default `"security"`).
 - **Proposed change:** add `agentRules: false` to `next.config.ts`, then run `npm run dev` once and confirm `git status` shows `AGENTS.md` unchanged. Not applied: the code is final for this release.
 - **Owner to decide:** studio lead.
+
+## 8. `docs/handover/HANDOVER.md`, `internal-files/delivery.md` and `docs/product/SCOPE.md` → status lines and the Go / no-go conflict (from `73`, 2026-12-06)
+
+- **Why:** the release gate audit (`_state/RELEASE-GATE-AUDIT.md`) found every locally runnable check passing, but no client approval, review, client staging or client restore evidenced, and one unresolved high finding (independent review H1). The status lines should say that without implying acceptance.
+- **`HANDOVER.md` banner, proposed addition after the existing sentence:** "Release gate audit (`ai-prompts/_state/RELEASE-GATE-AUDIT.md`, 2026-12-06): local evidence only; gate not passed. Outstanding: client sign-off on CG-01 and CG-03…CG-06, signatory, retention values, hosting (GAP-04), client staging and restore, named reviewers, CG-07." Register rows: see item 4.
+- **`internal-files/delivery.md` gate table:** keep every Status cell `pending`. Proposed note under the table: "Evidence so far (2026-12-06, local only): F1–F4 tests pass, local staging smoke and local restore drill pass (`docs/engineering/TEST_EVIDENCE.md`). No client approval, review, signatory or payment recorded." Leave "Fill in after completion" blank.
+- **Go / no-go conflict (choose one; not chosen here):** `SCOPE.md` "Go / no-go conditions" and `delivery.md` "Go / no-go" say "Meta permissions and app review required"; `PRD.md`, ADR-001 and CG-01 say the seeded pilot needs none, and the build has no Meta call.
+  - Option A, keep the seeded pilot: replace the line with "Seeded pilot: no Meta permissions or app review (CG-01, ADR-001). A live Meta integration needs a new scope, ADR and app review."
+  - Option B, keep the line: the pilot as built does not meet go, and live integration becomes a new scope and price.
+- **"False positives require reversible actions and audit history":** met for hide and audit; not for allow (independent review M1). Either change the code so an allowed comment can be hidden again, or reword to "hide decisions are reversible; an allow is final in this pilot" (see item 5).
+- **Owner to decide:** studio lead and client owner.
