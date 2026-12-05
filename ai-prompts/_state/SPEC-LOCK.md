@@ -80,3 +80,8 @@ Auth and role model (§S1): roles `moderator`, `worker` (service actor), anonymo
 5. (GAP-01, GAP-02) Confirm email + password login with owner-run `create-moderator` script, and the worker as an in-app actor with no credential?
 6. (GAP-03, GAP-04) Confirm UTF-16 offsets with same-length folding and overlaps recorded; name the hosting target?
 7. (CG-01, GAP-05) Sign off the seeded, preview-only boundary; should handover include an export, and in what format?
+
+## Assumptions added at `22` (F3)
+
+- Classification run selection: "Classify new comments" takes every `received` comment; "Re-run all with current list" takes every comment in the business. Both skip comments that already have a classification for the active list version (counted as skipped). Per-comment failures are counted, logged by comment ID only, and retried by running again. APPROVED ASSUMPTION — bhumukulraj, 2026-12-05 (covered by the CG-04 approval).
+- A duplicate entry cannot exist in a saved list (CG-04), so the matcher also collapses entries that are equal after trim and fold and records each occurrence once.

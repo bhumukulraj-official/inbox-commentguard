@@ -10,7 +10,9 @@ import {
   formatTimestamp,
   toSearchParams,
 } from "../format";
+import { HighlightedText, MatchList } from "../highlighted-text";
 import { Pager } from "../pager";
+import { ClassifyPanel } from "./classify-panel";
 import { LoadSeedButton } from "./load-seed-button";
 
 export const metadata: Metadata = { title: "Comments · CommentGuard" };
@@ -35,6 +37,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
           from a fixture file, not from a social platform.
         </p>
         {actor.role === "moderator" ? <LoadSeedButton csrfToken={csrfToken} /> : null}
+        {actor.role === "moderator" && total > 0 ? <ClassifyPanel csrfToken={csrfToken} /> : null}
 
         {total === 0 ? (
           <section aria-labelledby="empty-heading" className="empty-state">
@@ -55,6 +58,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
                     <th scope="col">Posted</th>
                     <th scope="col">Author</th>
                     <th scope="col">Comment</th>
+                    <th scope="col">Flags</th>
                     <th scope="col">Status</th>
                     <th scope="col">Source</th>
                   </tr>
@@ -68,7 +72,24 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
                         </time>
                       </td>
                       <td>{item.authorLabel}</td>
-                      <td className="comment-text">{item.text}</td>
+                      <td className="comment-text">
+                        <HighlightedText
+                          text={item.text}
+                          matches={item.classification?.matches ?? []}
+                        />
+                      </td>
+                      <td>
+                        {item.classification === null ? (
+                          "Not classified"
+                        ) : item.classification.matches.length === 0 ? (
+                          `No match (list v${item.classification.wordListVersion})`
+                        ) : (
+                          <>
+                            Flagged (list v{item.classification.wordListVersion})
+                            <MatchList matches={item.classification.matches} />
+                          </>
+                        )}
+                      </td>
                       <td>{STATUS_LABELS[item.status]}</td>
                       <td>{SOURCE_LABELS[item.source]}</td>
                     </tr>

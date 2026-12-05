@@ -15,7 +15,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 16-cross-cutting-foundations | Start | DONE | | clock, version guard, pagination cap, idempotency helper, health routes, nonce CSP proxy, redaction; 71 unit/78 integration/2 e2e green; mutations caught |
 | 20-feature-F1 | Build | DONE | | CG-F1-P, CG-F1-F, CG-X-SC2 (labelled seed): parseSeedFixture, importSeed (one transaction, natural-key idempotent, audited), /api/seed, /api/comments, /comments page with empty/loading/error states; 94 unit, 93 integration, 6 e2e |
 | 21-feature-F2 | Build | DONE | | CG-F2-P, CG-F2-F, CG-X-VR1 support: normaliseEntry/validateEntrySet, saveWordList (new version per save, superseded kept, 409 stale, idempotent, audited, never classifies), /api/word-list, /word-list editor + history; 105 unit, 108 integration, 9 e2e |
-| 22-feature-F3 | Build | NOT STARTED | | |
+| 22-feature-F3 | Build | DONE | | CG-F3-P, CG-F3-F, CG-X-MT1, CG-X-VR1, CG-X-ST1 (received/classified/queued): findMatches (no regex, length-preserving fold, overlaps), statusAfterClassification, classifyComments (per-comment tx as worker, idempotent per version, failures isolated), /api/classify, highlight from offsets; matcher mutations caught |
 | 23-feature-F4 | Build | NOT STARTED | | |
 | 33-files-and-storage | Build | NOT STARTED | | fixture loading hardening, optional export |
 | 38-ui-states-and-a11y | Build | NOT STARTED | | |
@@ -50,13 +50,13 @@ IDs `CG-F1-P` … `CG-F4-F` come from `docs/engineering/TESTING_STRATEGY.md`. ID
 | CG-F1-F | Invalid fixture leaves list unchanged; anonymous and cross-business denied; worker cannot replace seed; no live-Meta claim in UI | 20, 15 | unit (schema), integration | PASS (unit, integration, e2e) |
 | CG-F2-P | Moderator adds, edits, deactivates valid entries and saves a versioned list | 21 | unit, integration, e2e (52) | PASS (unit, integration, e2e) |
 | CG-F2-F | Empty, overlong, duplicate entries leave list unchanged; worker and anonymous cannot edit; cross-business denied | 21 | unit, integration | PASS (unit, integration, e2e) |
-| CG-F3-P | Listed substrings flagged with entries, positions and list version, case-insensitive literal | 22 | unit, integration, e2e (52) | NOT RUN |
-| CG-F3-F | No stemming, synonym, translation, regex or model match; invalid input retryable; re-run creates no duplicate; worker cannot hide | 22, 54 | unit, integration | NOT RUN |
+| CG-F3-P | Listed substrings flagged with entries, positions and list version, case-insensitive literal | 22 | unit, integration, e2e (52) | PASS (unit, integration, e2e) |
+| CG-F3-F | No stemming, synonym, translation, regex or model match; invalid input retryable; re-run creates no duplicate; worker cannot hide | 22, 54 | unit, integration | PASS (unit, integration, e2e) |
 | CG-F4-P | Moderator hides, allows, unhides or records an appeal with actor, reason, timestamp; reversible | 23 | unit, integration, e2e (52) | NOT RUN |
 | CG-F4-F | Stale classification leaves state unchanged; worker and anonymous cannot decide; no Meta request; cross-business denied | 23, 54, 53 | integration | NOT RUN |
-| CG-X-ST1 | Every transition in PILOT_SPEC "State and action rules", including unflagged, unhide, appeal; illegal transitions rejected | 22, 23, 50 | unit, integration | NOT RUN |
-| CG-X-MT1 | Case changes, substring inside larger word, punctuation, whitespace, duplicate entries, empty list, non-English text | 22, 50 | unit | NOT RUN |
-| CG-X-VR1 | Word-list edit keeps old classification versions; explicit re-run uses new version without duplicates | 21, 22, 51 | integration | PARTIAL (save keeps old versions, never classifies; 22 completes) |
+| CG-X-ST1 | Every transition in PILOT_SPEC "State and action rules", including unflagged, unhide, appeal; illegal transitions rejected | 22, 23, 50 | unit, integration | PARTIAL (received/classified/queued; 23 completes) |
+| CG-X-MT1 | Case changes, substring inside larger word, punctuation, whitespace, duplicate entries, empty list, non-English text | 22, 50 | unit | PASS (unit) |
+| CG-X-VR1 | Word-list edit keeps old classification versions; explicit re-run uses new version without duplicates | 21, 22, 51 | integration | PASS (integration) |
 | CG-X-AU1 | Every hide, allow, unhide, appeal is append-only and attributable | 23, 51 | integration | NOT RUN |
 | CG-X-SC1 | Anonymous and cross-business cannot read comments, lists, classifications, decisions; worker cannot moderate | 15, 53 | integration | NOT RUN |
 | CG-X-SC2 | Seed labelled synthetic or client-approved; no Meta token, live action or unapproved personal data | 20, 53, 13 | integration, static scan | PARTIAL (labelled seed; 53 completes) |

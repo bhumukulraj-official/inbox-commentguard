@@ -265,6 +265,18 @@ td {
   border: 2px solid var(--error);
 }
 
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0 1rem 1rem;
+  margin: 1rem 0;
+}
+
+.match-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
 mark {
   background: #fde68a;
   color: inherit;
