@@ -198,6 +198,7 @@ td {
   vertical-align: top;
   padding: 0.5rem;
   border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
 }
 
 .comment-text {
@@ -363,6 +364,7 @@ td {
 .card h3 {
   margin: 0 0 0.5rem;
   font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .decision-controls {
