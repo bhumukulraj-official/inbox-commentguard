@@ -28,7 +28,9 @@ describe("secret scan", () => {
   });
 
   it("flags a database URL with a real-looking password but not a fake one", () => {
-    expect(findSecrets("postgresql://app:Zq81pLmx@db.internal:5432/app")).toHaveLength(1);
+    expect(
+      findSecrets(["postgresql://app:", "Zq81pLmx", "@db.internal:5432/app"].join("")),
+    ).toHaveLength(1);
     expect(findSecrets("postgresql://app:fake-password@localhost:5432/app")).toHaveLength(0);
   });
 

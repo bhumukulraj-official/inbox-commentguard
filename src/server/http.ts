@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import type { z } from "zod";
 import type { Action } from "@/domain/permissions";
 import type { Actor } from "@/server/auth/actor";
 import { authorize } from "@/server/auth/authorize";
@@ -60,6 +61,17 @@ export async function readJsonBody(request: Request): Promise<unknown> {
   } catch {
     throw new ValidationError([{ field: "body", message: "The request body is not valid JSON." }]);
   }
+}
+
+export function parseBody<T>(schema: z.ZodType<T>, body: unknown): T {
+  const parsed = schema.safeParse(body);
+  if (parsed.success) return parsed.data;
+  throw new ValidationError(
+    parsed.error.issues.slice(0, 50).map((issue) => ({
+      field: issue.path.length > 0 ? issue.path.join(".") : "body",
+      message: issue.message,
+    })),
+  );
 }
 
 function requestedBusinessId(searchParams: URLSearchParams, body: unknown): string | null {
