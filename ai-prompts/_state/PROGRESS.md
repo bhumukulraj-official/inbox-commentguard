@@ -31,7 +31,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 60-self-review-and-human-pass | Review | DONE | | Whole-branch self-review: 11 findings in _state/SELF-REVIEW-2026-12-05.md; SR-1 (missing request ID on classify failure log) and SR-2 fixed in f8dabc4; SR-3, SR-4 and SR-11 left for human. |
 | 61-security-review | Review | DONE | | Security review by a separate fresh subagent: 0 critical, 0 high, 1 medium (login limit keyed on email only), 9 low, 7 info in _state/SECURITY-REVIEW.md. No code changed; fixes await human approval via 90-bugfix. |
 | 62-independent-review | Review | DONE | | Independent review in a separate fresh subagent thread (no earlier notes read): verdict FIXES NEEDED; 0 critical, 1 high (CG-03..06 approver identity), 4 medium, 12 low in _state/INDEPENDENT-REVIEW.md. Human triage required. |
-| 63-supply-chain-and-license-audit | Review | NOT STARTED | | |
+| 63-supply-chain-and-license-audit | Review | DONE | | 663 lockfile entries registered in docs/handover/DEPENDENCIES_AND_LICENCES.md; audit 0 vulns; npm ci ok; no unplanned direct deps; weak-copyleft (MPL dev, LGPL optional sharp, EPL elkjs) and CC-BY flagged under open CG-07; Prisma engine download and build telemetry noted (SC-2, SC-3). No dependency changed. |
 | 70-deployment-staging | Ship | NOT STARTED | | |
 | 71-backup-restore-runbook | Ship | NOT STARTED | | |
 | 72-handover-docs | Ship | NOT STARTED | | |
