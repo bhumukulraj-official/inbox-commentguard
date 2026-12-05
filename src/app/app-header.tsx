@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { SignOutButton } from "./sign-out-button";
 
-const NAV = [{ href: "/comments", label: "Comments" }] as const;
+const NAV = [
+  { href: "/comments", label: "Comments" },
+  { href: "/word-list", label: "Word list" },
+] as const;
 
 export type NavPath = (typeof NAV)[number]["href"];
 

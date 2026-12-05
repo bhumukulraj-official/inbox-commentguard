@@ -14,7 +14,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 15-auth-permissions | Start | DONE | | custom DB sessions + Argon2id (GAP-01); permission table; route guard; CSRF; rate limit; create-moderator; mutation-checked |
 | 16-cross-cutting-foundations | Start | DONE | | clock, version guard, pagination cap, idempotency helper, health routes, nonce CSP proxy, redaction; 71 unit/78 integration/2 e2e green; mutations caught |
 | 20-feature-F1 | Build | DONE | | CG-F1-P, CG-F1-F, CG-X-SC2 (labelled seed): parseSeedFixture, importSeed (one transaction, natural-key idempotent, audited), /api/seed, /api/comments, /comments page with empty/loading/error states; 94 unit, 93 integration, 6 e2e |
-| 21-feature-F2 | Build | NOT STARTED | | |
+| 21-feature-F2 | Build | DONE | | CG-F2-P, CG-F2-F, CG-X-VR1 support: normaliseEntry/validateEntrySet, saveWordList (new version per save, superseded kept, 409 stale, idempotent, audited, never classifies), /api/word-list, /word-list editor + history; 105 unit, 108 integration, 9 e2e |
 | 22-feature-F3 | Build | NOT STARTED | | |
 | 23-feature-F4 | Build | NOT STARTED | | |
 | 33-files-and-storage | Build | NOT STARTED | | fixture loading hardening, optional export |
@@ -48,15 +48,15 @@ IDs `CG-F1-P` … `CG-F4-F` come from `docs/engineering/TESTING_STRATEGY.md`. ID
 |---|---|---|---|---|
 | CG-F1-P | Approved fixture loads one brand page's comments once, with source label and stable IDs | 20 | integration, e2e (52) | PASS (unit, integration, e2e) |
 | CG-F1-F | Invalid fixture leaves list unchanged; anonymous and cross-business denied; worker cannot replace seed; no live-Meta claim in UI | 20, 15 | unit (schema), integration | PASS (unit, integration, e2e) |
-| CG-F2-P | Moderator adds, edits, deactivates valid entries and saves a versioned list | 21 | unit, integration, e2e (52) | NOT RUN |
-| CG-F2-F | Empty, overlong, duplicate entries leave list unchanged; worker and anonymous cannot edit; cross-business denied | 21 | unit, integration | NOT RUN |
+| CG-F2-P | Moderator adds, edits, deactivates valid entries and saves a versioned list | 21 | unit, integration, e2e (52) | PASS (unit, integration, e2e) |
+| CG-F2-F | Empty, overlong, duplicate entries leave list unchanged; worker and anonymous cannot edit; cross-business denied | 21 | unit, integration | PASS (unit, integration, e2e) |
 | CG-F3-P | Listed substrings flagged with entries, positions and list version, case-insensitive literal | 22 | unit, integration, e2e (52) | NOT RUN |
 | CG-F3-F | No stemming, synonym, translation, regex or model match; invalid input retryable; re-run creates no duplicate; worker cannot hide | 22, 54 | unit, integration | NOT RUN |
 | CG-F4-P | Moderator hides, allows, unhides or records an appeal with actor, reason, timestamp; reversible | 23 | unit, integration, e2e (52) | NOT RUN |
 | CG-F4-F | Stale classification leaves state unchanged; worker and anonymous cannot decide; no Meta request; cross-business denied | 23, 54, 53 | integration | NOT RUN |
 | CG-X-ST1 | Every transition in PILOT_SPEC "State and action rules", including unflagged, unhide, appeal; illegal transitions rejected | 22, 23, 50 | unit, integration | NOT RUN |
 | CG-X-MT1 | Case changes, substring inside larger word, punctuation, whitespace, duplicate entries, empty list, non-English text | 22, 50 | unit | NOT RUN |
-| CG-X-VR1 | Word-list edit keeps old classification versions; explicit re-run uses new version without duplicates | 21, 22, 51 | integration | NOT RUN |
+| CG-X-VR1 | Word-list edit keeps old classification versions; explicit re-run uses new version without duplicates | 21, 22, 51 | integration | PARTIAL (save keeps old versions, never classifies; 22 completes) |
 | CG-X-AU1 | Every hide, allow, unhide, appeal is append-only and attributable | 23, 51 | integration | NOT RUN |
 | CG-X-SC1 | Anonymous and cross-business cannot read comments, lists, classifications, decisions; worker cannot moderate | 15, 53 | integration | NOT RUN |
 | CG-X-SC2 | Seed labelled synthetic or client-approved; no Meta token, live action or unapproved personal data | 20, 53, 13 | integration, static scan | PARTIAL (labelled seed; 53 completes) |
@@ -71,3 +71,4 @@ IDs `CG-F1-P` … `CG-F4-F` come from `docs/engineering/TESTING_STRATEGY.md`. ID
 - 2026-12-05 (`12`): `.cursorignore` could not be written: the agent's file permissions block it. Human task: create it with `.env*` (except `.env.example`), `*.pem`, `*.key`, credential files.
 - 2026-12-05 (`12`): `SEED_FIXTURE_PATH` resolves inside the project `fixtures/` directory. Added optional `GRIEVANCE_CONTACT` config for `39`.
 - 2026-12-05 (`20`): the stage-13 CI self-test held a literal planted connection string, so `secret-scan` failed on the repository itself. The string is now joined at runtime; the assertion is unchanged. Added a shared `parseBody` helper to `src/server/http.ts` and a read-only `GET /api/comments` so comment access can be tested for 401/403 (CG-F1-F).
+- 2026-12-05 (`21`): word-list entries have no stored position, so reads return them sorted case-insensitively. A save sends the whole entry set (add, edit, deactivate and remove are client edits to that set). The idempotency key is required on save; the editor makes a new key whenever the entries change.
