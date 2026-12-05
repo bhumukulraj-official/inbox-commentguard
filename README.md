@@ -56,3 +56,10 @@ npm run audit
 
 ### Not built (from `docs/product/SCOPE.md`)
 All-platform moderation, guaranteed abuse detection, autonomous FAQ replies, live Meta publishing/moderation and Meta app review. Also excluded: native mobile apps, enterprise multi-tenancy, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+
+### Guardrails that need a human
+CI (`.github/workflows/ci.yml`) runs the secret, invisible-character, forbidden-host, test-deletion, protected-file and Conventional Commits checks plus every script above. A repository admin must still:
+- turn on branch protection for `main` (no direct pushes, no force-push);
+- require at least one reviewer and CODEOWNERS review (`.github/CODEOWNERS`);
+- mark the `ci / checks` job as a required status check;
+- create the `protected-change` label for approved protected-file changes.
