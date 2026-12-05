@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requirePageSession } from "@/server/auth/current-session";
 import { listComments } from "@/server/comments";
 import { getDb } from "@/server/db";
+import { getEnv } from "@/server/env";
 import { AppHeader } from "../app-header";
 import {
   type PageSearchParams,
@@ -25,6 +26,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
     await toSearchParams(searchParams),
   );
   const sources = [...new Set(items.map((item) => SOURCE_LABELS[item.source]))];
+  const grievanceContact = getEnv().GRIEVANCE_CONTACT?.trim();
 
   return (
     <>
@@ -111,6 +113,30 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
             />
           </>
         )}
+
+        <section aria-labelledby="stored-heading" className="panel">
+          <h2 id="stored-heading">What this preview stores</h2>
+          <p>
+            To show and review flagged comments, this preview stores each seeded comment&apos;s
+            text, author label, time and optional post reference; the word-list matches found in it;
+            each hide, allow, unhide and appeal with its reason; your sign-in email and a hash of
+            your password; and an audit trail of actions. The audit trail holds no comment text,
+            author labels or reasons. Nothing is sent to a social platform.
+          </p>
+          <p>
+            Stored comments, matches and reasons can be anonymised on request or after the agreed
+            retention period by the site owner. The records of decisions keep their dates and
+            outcomes.
+          </p>
+          <p>
+            Questions, complaints or erasure requests:{" "}
+            {grievanceContact ? (
+              <strong>{grievanceContact}</strong>
+            ) : (
+              "the client has not supplied a grievance contact yet. Ask the site owner."
+            )}
+          </p>
+        </section>
       </main>
     </>
   );

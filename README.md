@@ -37,6 +37,14 @@ npm run db:seed         # synthetic business + word list only; no credentials
 npm run create-moderator -- --email moderator@example.test   # password is read interactively
 ```
 
+### Retention and erasure (owner-run scripts, dry-run unless `--apply`)
+```sh
+npm run retention:report -- --business-id <uuid> [--days N] [--from ISO --to ISO]
+npm run retention:apply -- --business-id <uuid> [--days N] [--apply]
+npm run erase-author -- --business-id <uuid> --author "<exact author label>" [--apply]
+```
+They anonymise comment text, author labels, stored matches and reasons, and keep IDs, decisions and timestamps. Output is counts only. Take a backup before any `--apply`. Retention values are placeholders until the client agrees them (CG-06).
+
 ### Run
 ```sh
 npm run dev             # development

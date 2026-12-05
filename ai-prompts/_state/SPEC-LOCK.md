@@ -85,3 +85,10 @@ Auth and role model (§S1): roles `moderator`, `worker` (service actor), anonymo
 
 - Classification run selection: "Classify new comments" takes every `received` comment; "Re-run all with current list" takes every comment in the business. Both skip comments that already have a classification for the active list version (counted as skipped). Per-comment failures are counted, logged by comment ID only, and retried by running again. APPROVED ASSUMPTION — bhumukulraj, 2026-12-05 (covered by the CG-04 approval).
 - A duplicate entry cannot exist in a saved list (CG-04), so the matcher also collapses entries that are equal after trim and fold and records each occurrence once.
+
+## Assumptions added at `39` (privacy hooks)
+
+- Erasure and retention anonymise rather than delete (CG-06 approved approach): comment `text` and `authorLabel` become `[erased]`; each stored match becomes `{entry: "[erased]", start: 0, end: 0}` so the match count survives; decision reasons are set to NULL with `redactedAt` (the only update the append-only trigger allows); appeal reasons are set to NULL. IDs, statuses, decision values, word-list versions and timestamps are kept. Audit entries are never altered (append-only, no comment text). Flagged for the client's counsel.
+- ASSUMPTION — needs owner approval: no comment retention period is named in the docs, so `retention-apply` uses `AUDIT_RETENTION_DAYS` (placeholder 365) unless `--days` is passed. Age is measured from when the comment was stored (`createdAt`), not when it was posted.
+- ASSUMPTION — needs owner approval: audit rows older than `AUDIT_RETENTION_DAYS` are only counted by `retention-report`. Removing them would need a migration that relaxes the append-only trigger; not built.
+- MINORS stays open: the product collects no age and cannot tell whether a commenter is a minor. Author erasure works the same for any author. Question for the owner and counsel.

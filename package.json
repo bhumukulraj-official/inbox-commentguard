@@ -22,7 +22,10 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "create-moderator": "tsx scripts/create-moderator.ts"
+    "create-moderator": "tsx scripts/create-moderator.ts",
+    "retention:report": "tsx scripts/retention-report.ts",
+    "retention:apply": "tsx scripts/retention-apply.ts",
+    "erase-author": "tsx scripts/erase-author.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",
