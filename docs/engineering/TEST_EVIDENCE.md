@@ -51,7 +51,7 @@ Each `PASS` names representative proving tests that ran above. Every test whose 
 | CG-X-AU1 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:15Z (integration) | 10 tests. `tests/integration/moderation/moderation.test.ts :: append-only and audit (CG-X-AU1) > refuses to change or delete decisions and audit entries`; `... > audits each decision and appeal with actor and IDs but no reason text`; `tests/integration/schema/constraints.test.ts :: append-only decisions and audit (CG-X-AU1) > rejects UPDATE of a moderation decision`; `tests/integration/concurrency/resilience.test.ts :: audit ordering under an injected clock (CG-X-AU1) > orders entries by timestamp then ID, newest first, even when timestamps tie` | PENDING |
 | CG-X-SC1 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:15Z (integration), 18:30:25Z (E2E) | 40 tests. `tests/integration/permissions/route-guard.test.ts :: authorize (CG-X-SC1) > denies worker ...`; `tests/integration/security/access-matrix.test.ts` (role × route matrix); `tests/integration/security/cross-business.test.ts` (reads and writes on all business-scoped tables); `tests/e2e/security-hostile.spec.ts :: anonymous visitor is sent to sign in from every page and sees no data (CG-X-SC1)` | PENDING |
 | CG-X-SC2 | synthetic-v1 | local test run | none — no provider | PASS | 2026-12-05 18:28:10Z (unit), 18:28:15Z (integration), 18:31:58Z (static scans) | 7 tests plus CI scans. `tests/unit/seed-fixture.test.ts :: parseSeedFixture > accepts the repository synthetic fixture (CG-F1-P, CG-X-SC2)`; `tests/integration/security/input-and-payload.test.ts :: logs and outbound traffic (§S3, CG-X-SC2) > no flow opens a connection to any host other than the database`; `... > source contains no social-platform host, token variable or HTTP client call (CG-X-SC2)`; `scripts/ci/forbidden-hosts.ts`, `secret-scan.ts` | PENDING |
-| CG-X-OP1 | — | — | none — no provider | NOT RUN | — | Staging smoke and backup restore belong to `70` and `71` | PENDING |
+| CG-X-OP1 | synthetic-v1, e2e-invalid | local stand-in for staging (not client staging; GAP-04 open) | none — no provider | PARTIAL: staging smoke | 2026-12-05 20:03:32Z | `scripts/ops/staging-smoke.ts`: 22 checks PASS, S20 covered by integration tests; see "Local staging smoke" below. Client staging behind HTTPS not run (no host). Backup restore belongs to `71` | PENDING |
 | CG-X-RG1 | — | — | none — no provider | NOT RUN | — | Release-gate audit belongs to `73`; client approvals are not recorded by agents | PENDING |
 
 ## Classification evidence (hand-checked)
@@ -82,6 +82,50 @@ Captured at 2026-12-05 from `decide`, `recordAppeal` and `resolveAppeal` on the 
 | appeal resolved (uphold) | c-003 | `moderator:evidence` | `synthetic: hide stands` | 2026-12-05 18:33:12.398Z | appeal `upheld`, new `hide` decision row, status `hidden_or_allowed`, effective `hidden`; audit `appeal.resolve` success |
 
 An appeal resolved by overturning is proved by `tests/e2e/f4-moderation.spec.ts :: records an appeal and overturns it (CG-F4-P, CG-05)` and the integration journey test.
+
+## Local staging smoke (CG-X-OP1, staging half)
+
+**Label: local.** A production build served by `next start` on the developer machine, with a disposable PostgreSQL database. This is a stand-in, not client staging: no client host or HTTPS exists (GAP-04 open), so HSTS and HTTPS cookies were not exercised on a real origin. Procedure: `docs/operations/STAGING_AND_RELEASE.md`.
+
+| Item | Value |
+|---|---|
+| Release | commit `e0c8a00` (`feat/pilot-build`), package `0.1.0`, Node v22.23.5; `npm run build` at 2026-12-05 20:02:11Z (app code identical to the smoke run) |
+| Database | PostgreSQL 17.12, fresh database `cg_staging` on `127.0.0.1:54329` |
+| Backup before migration | `pg_dump -Fc` at 20:03:21Z, exit 0 |
+| Migrations applied | `20261205000000_init`, `20261205000100_moderator_session` at 20:03:21Z; `prisma migrate status`: up to date |
+| Moderator | created with `npm run create-moderator` (password from stdin, not echoed) for a new synthetic business |
+| Instances | app on `http://localhost:3300`; second instance on `:3301` with `SEED_FIXTURE_PATH=fixtures/e2e-invalid.synthetic.json` for S09; same database |
+| Seed | fixture `synthetic-v1`, 12 comments, source `synthetic` |
+| Word list | version 1: `scam`, `spam`, `free followers`, `धोखा` |
+| Classification | word-list version 1: 7 flagged, 5 unflagged, 0 failed |
+| Smoke run | `npx tsx scripts/ops/staging-smoke.ts` at 2026-12-05 20:03:32Z, exit 0: 24 checks, 22 PASS, 1 INFO, 0 FAIL |
+| Before deploy | the same script against the empty target at 20:01:42Z: exit 1, 20 FAIL (nothing listening) |
+
+| Check | Result | Detail |
+|---|---|---|
+| S01 liveness, S02 readiness | PASS | `/api/health/live` 200; `/api/health/ready` 200 `ready`, `cache-control: no-store` |
+| S03 security headers | PASS | nonce CSP with `strict-dynamic`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`. HSTS not expected on an http origin (local only) |
+| S04 anonymous | PASS | API 401; `/queue` redirects to sign-in (307) |
+| S05 sign-in cookie | PASS | `HttpOnly`, `Secure`, `SameSite` set |
+| S06 missing CSRF | PASS | 403 |
+| S07 other business (cross-brand) | PASS | 403 |
+| S08 starting state | PASS | 0 comments |
+| S09 invalid seed | PASS | 422 with 3 field errors; 0 comments stored |
+| S10 seed load, S11 reload | PASS | 12 created; second load created 0, existing 12 |
+| S12 empty word list | PASS | `no_active_entries`, 0 processed, no comment changed status |
+| S13 duplicate entry | PASS | 422 on `entries.1.value` |
+| S14 list save | PASS | version 1, 4 entries |
+| S15 flags | PASS | exactly c-002, c-003, c-004, c-005, c-007, c-010, c-012 |
+| S16 hand-checked positions | PASS | c-002 `scam` [0, 4); c-003 `scam` [6, 10); c-007 `धोखा` [10, 14) — worked out by hand beforehand and hard-coded in the script; each span's text was also compared with its entry |
+| S17 unflagged not queued | PASS | 5 unflagged comments `classified` with no matches (no-match example c-006) |
+| S18 hide, S19 stale decision | PASS | hide recorded, effective `hidden`; stale `unhide` 409 and last decision unchanged |
+| S20 worker cannot decide | INFO | no worker sign-in exists; proved by `tests/integration/permissions/route-guard.test.ts` (CG-X-SC1 row) |
+| S21 audit | PASS | `auth.login`, `seed.import`, `wordlist.save`, `classification.run`, `classification.create`, `decision.create`, `access.denied` present |
+| S22 wording | PASS | "not connected to Meta" notice present; no "published", "synced" or "removed from Facebook/Instagram" |
+| S23 sign-out | PASS | old cookie gets 401 after logout |
+| S24 server log | PASS | 7 log lines; none of the 12 comment texts, 12 author labels, the multi-word and Devanagari entries, or the smoke password present. The only JSON lines were two `access denied` warnings with request ID, code and action |
+
+No social-platform request: both server processes ran with a Node preload that recorded every outbound socket connection and DNS lookup. The capture for the whole smoke window holds 6 connections, all to `127.0.0.1:54329` (the database), and no DNS lookup. A self-test of the same preload recorded a `fetch` call's connection and DNS lookup, so the hook does see HTTP clients. Next.js telemetry was left at its default for this run and made no connection from `next start`.
 
 ## Handover evidence
 

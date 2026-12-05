@@ -9,3 +9,16 @@ Agents do not edit `docs/`. Each entry proposes a change for a human owner to ac
 - **Proposed text:** replace the sentence with: "Results, fixtures, environment, timestamps and reviewers are recorded in [`TEST_EVIDENCE.md`](TEST_EVIDENCE.md). A case counts toward the release gate only when its row shows `PASS` and a named reviewer. Staging and restore evidence (`CG-X-OP1`) and the gate audit (`CG-X-RG1`) are recorded there once run."
 - **Related:** `docs/handover/HANDOVER.md` "Acceptance evidence and publication" could say "retain evidence in `docs/engineering/TEST_EVIDENCE.md`" instead of `TESTING_STRATEGY.md`.
 - **Owner to decide:** studio lead.
+
+## 2. `docs/operations/DEPLOYMENT.md` → replace proposed commands with the built ones (from `70`, 2026-12-05)
+
+- **Where:** the status line ("Exact commands and variable names below are proposed …"), "Proposed commands and deployment sequence", and the last line of "Minimal incident runbook" ("Support contact, production URL, actual commands, health path … are … not supplied").
+- **Why:** the commands, env names and health paths now exist and were run on a local stand-in for staging. `docs/operations/STAGING_AND_RELEASE.md` records them. DEPLOYMENT.md still calls them proposed, and still says the health path is not supplied.
+- **Proposed text:**
+  - Status line: "Commands and variable names are pinned in `package.json`, `.env.example` and `STAGING_AND_RELEASE.md`. No client host, database or production URL exists yet (GAP-04)."
+  - Sequence step 1: "`npm ci`, `npm run db:generate`, then `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run audit`, `npm run build`."
+  - Step 2: "Back up with `pg_dump -Fc`, then `npm run db:migrate` (`prisma migrate deploy`)."
+  - Step 3: "`npm run start` behind HTTPS; health `GET /api/health/live` and `GET /api/health/ready`; smoke with `npx tsx scripts/ops/staging-smoke.ts`."
+  - Env list: add the optional `GRIEVANCE_CONTACT`.
+  - Last line: "Support contact, production URL, observability destination and production recovery test results are required at handover and currently **not supplied**. Commands and health paths: `STAGING_AND_RELEASE.md`."
+- **Owner to decide:** studio lead and client technical contact.
