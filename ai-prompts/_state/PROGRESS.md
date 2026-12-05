@@ -12,7 +12,7 @@ Build agents update this ledger at the end of every stage. Statuses: `NOT STARTE
 | 13-ci-guardrails | Start | DONE | | workflow + 6 checks; actions SHA-pinned; branch protection is a human task |
 | 14-data-model | Start | DONE | | schema + init migration (CHECKs, partial uniques, append-only triggers); 17 constraint tests; seed idempotent |
 | 15-auth-permissions | Start | DONE | | custom DB sessions + Argon2id (GAP-01); permission table; route guard; CSRF; rate limit; create-moderator; mutation-checked |
-| 16-cross-cutting-foundations | Start | NOT STARTED | | runs before any 20+ prompt |
+| 16-cross-cutting-foundations | Start | DONE | | clock, version guard, pagination cap, idempotency helper, health routes, nonce CSP proxy, redaction; 71 unit/78 integration/2 e2e green; mutations caught |
 | 20-feature-F1 | Build | NOT STARTED | | golden example |
 | 21-feature-F2 | Build | NOT STARTED | | |
 | 22-feature-F3 | Build | NOT STARTED | | |

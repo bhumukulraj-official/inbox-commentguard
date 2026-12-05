@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+// The nonce-based CSP (src/proxy.ts) needs every page rendered per request.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "CommentGuard",
   description: "Seeded comment-moderation preview. Not connected to any social platform.",

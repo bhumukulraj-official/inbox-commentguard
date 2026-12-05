@@ -16,6 +16,7 @@ const SENSITIVE_KEYS = new Set([
   "passwordhash",
   "token",
   "cookie",
+  "setcookie",
   "authorization",
   "sessionsecret",
   "databaseurl",

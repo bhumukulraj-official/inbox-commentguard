@@ -43,6 +43,8 @@ npm run dev             # development
 npm run build && npm run start   # production build
 ```
 
+Health checks: `GET /api/health/live` (process is up) and `GET /api/health/ready` (database reachable; 503 when not).
+
 ### Checks
 ```sh
 npm run format:check
