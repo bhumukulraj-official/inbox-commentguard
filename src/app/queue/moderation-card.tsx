@@ -172,6 +172,8 @@ export function ModerationCard({ item, csrfToken, onDone }: Props) {
             {available.map(({ action, label, style }) => (
               <button
                 key={action}
+                id={`${id}-${action}`}
+                aria-labelledby={`${id}-${action} ${id}-heading`}
                 type="button"
                 className={style || undefined}
                 disabled={pending}
