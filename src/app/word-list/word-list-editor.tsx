@@ -99,7 +99,7 @@ export function WordListEditor({ csrfToken, baseVersion, initialEntries, maxEntr
   const listErrors = fieldErrors.filter((item) => !/^entries\.\d+\.value$/.test(item.field));
 
   return (
-    <section aria-labelledby={`${formId}-heading`}>
+    <section aria-labelledby={`${formId}-heading`} className="panel">
       <h2 id={`${formId}-heading`}>
         {version === null ? "No saved word list yet" : `Current version: ${version}`}
       </h2>
