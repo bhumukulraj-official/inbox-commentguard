@@ -4,7 +4,7 @@ import { requirePageSession } from "@/server/auth/current-session";
 import { getDb } from "@/server/db";
 import { QUEUE_VIEWS, type QueueView, listModerationQueue } from "@/server/moderation";
 import { AppHeader } from "../app-header";
-import { type PageSearchParams, formatTimestamp, toSearchParams } from "../format";
+import { type PageSearchParams, describeActor, formatTimestamp, toSearchParams } from "../format";
 import { Pager } from "../pager";
 import type { QueueItem } from "./moderation-card";
 import { QueueList } from "./queue-list";
@@ -50,7 +50,7 @@ export default async function QueuePage({ searchParams }: { searchParams: PageSe
       id: event.id,
       kind: event.kind,
       atLabel: formatTimestamp(event.at),
-      actor: event.actor,
+      actor: describeActor(event.actor, actor.label),
       reason: event.reason,
     })),
   }));

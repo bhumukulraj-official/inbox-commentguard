@@ -3,17 +3,18 @@ import { listAuditEntries } from "@/server/audit";
 import { requirePageSession } from "@/server/auth/current-session";
 import { getDb } from "@/server/db";
 import { AppHeader } from "../app-header";
-import { type PageSearchParams, formatTimestamp, toSearchParams } from "../format";
+import {
+  ACTION_LABELS,
+  type PageSearchParams,
+  describeActor,
+  describeDetail,
+  describeResource,
+  formatTimestamp,
+  toSearchParams,
+} from "../format";
 import { Pager } from "../pager";
 
 export const metadata: Metadata = { title: "Audit trail · CommentGuard" };
-
-function describeDetail(detail: unknown): string {
-  if (!detail || typeof detail !== "object") return "";
-  return Object.entries(detail as Record<string, unknown>)
-    .map(([key, value]) => `${key}: ${String(value)}`)
-    .join(", ");
-}
 
 export default async function AuditPage({ searchParams }: { searchParams: PageSearchParams }) {
   const { actor, csrfToken } = await requirePageSession();
@@ -60,16 +61,29 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
                           {formatTimestamp(entry.createdAt)}
                         </time>
                       </td>
-                      <td data-label="Actor">{entry.actor}</td>
-                      <td data-label="Action">{entry.action}</td>
-                      <td className="comment-text" data-label="Resource">
-                        {entry.resource}
+                      <td data-label="Actor" title={entry.actor}>
+                        {describeActor(entry.actor, actor.label)}
+                      </td>
+                      <td data-label="Action">
+                        <span className="audit-action">
+                          {ACTION_LABELS[entry.action] ?? entry.action}
+                        </span>
+                        <code className="code-tag">{entry.action}</code>
+                      </td>
+                      <td className="comment-text" data-label="Resource" title={entry.resource}>
+                        {describeResource(entry.resource, actor.label)}
                       </td>
                       <td data-label="Outcome">
                         <span className={`badge badge--${entry.outcome}`}>{entry.outcome}</span>
                       </td>
                       <td className="comment-text" data-label="Details">
-                        {describeDetail(entry.detail)}
+                        <ul className="detail-list">
+                          {describeDetail(entry.detail).map(({ key, value }) => (
+                            <li key={key}>
+                              <span className="detail-key">{key}:</span> {value}
+                            </li>
+                          ))}
+                        </ul>
                       </td>
                     </tr>
                   ))}

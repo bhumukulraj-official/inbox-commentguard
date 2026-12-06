@@ -725,10 +725,31 @@ td:is([data-label="Author"], [data-label="Actor"]) {
 }
 
 td[data-label="Action"] {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
   overflow-wrap: break-word;
-  min-width: 9rem;
+  min-width: 10rem;
+}
+
+.audit-action {
+  display: block;
+  font-weight: 600;
+}
+
+.code-tag {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.detail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.detail-key {
+  color: var(--text-muted);
 }
 
 td.comment-text:is([data-label="Resource"], [data-label="Details"]) {
