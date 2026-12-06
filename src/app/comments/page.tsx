@@ -32,14 +32,26 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
     <>
       <AppHeader current="/comments" csrfToken={csrfToken} />
       <main id="main" tabIndex={-1}>
-        <h1>Seeded comments</h1>
-        <p>
-          {total} comment(s) for this brand page
-          {sources.length > 0 ? `, from a ${sources.join(" and ")} fixture` : ""}. Comments come
-          from a fixture file, not from a social platform.
-        </p>
-        {actor.role === "moderator" ? <LoadSeedButton csrfToken={csrfToken} /> : null}
-        {actor.role === "moderator" && total > 0 ? <ClassifyPanel csrfToken={csrfToken} /> : null}
+        <div className="page-head">
+          <h1>Seeded comments</h1>
+          <p className="lede">
+            {total} comment(s) for this brand page
+            {sources.length > 0 ? `, from a ${sources.join(" and ")} fixture` : ""}. Comments come
+            from a fixture file, not from a social platform.
+          </p>
+        </div>
+        {actor.role === "moderator" ? (
+          <div className="toolbar-grid">
+            <section aria-labelledby="seed-heading" className="panel">
+              <h2 id="seed-heading">Seed fixture</h2>
+              <p className="hint">
+                Loads the labelled fixture. Comments that are already loaded are left unchanged.
+              </p>
+              <LoadSeedButton csrfToken={csrfToken} />
+            </section>
+            {total > 0 ? <ClassifyPanel csrfToken={csrfToken} /> : null}
+          </div>
+        ) : null}
 
         {total === 0 ? (
           <section aria-labelledby="empty-heading" className="empty-state">
@@ -91,13 +103,19 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
                         ) : item.classification.matches.length === 0 ? (
                           `No match (list v${item.classification.wordListVersion})`
                         ) : (
-                          <>
-                            Flagged (list v{item.classification.wordListVersion})
+                          <div className="flag-summary">
+                            <span className="badge badge--flagged">
+                              Flagged (list v{item.classification.wordListVersion})
+                            </span>
                             <MatchList matches={item.classification.matches} />
-                          </>
+                          </div>
                         )}
                       </td>
-                      <td data-label="Status">{STATUS_LABELS[item.status]}</td>
+                      <td data-label="Status">
+                        <span className={`badge badge--${item.status}`}>
+                          {STATUS_LABELS[item.status]}
+                        </span>
+                      </td>
                       <td data-label="Source">{SOURCE_LABELS[item.source]}</td>
                     </tr>
                   ))}
@@ -114,7 +132,7 @@ export default async function CommentsPage({ searchParams }: { searchParams: Pag
           </>
         )}
 
-        <section aria-labelledby="stored-heading" className="panel">
+        <section aria-labelledby="stored-heading" className="panel panel--muted">
           <h2 id="stored-heading">What this preview stores</h2>
           <p>
             To show and review flagged comments, this preview stores each seeded comment&apos;s

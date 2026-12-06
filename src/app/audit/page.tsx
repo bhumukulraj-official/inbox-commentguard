@@ -27,12 +27,14 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
     <>
       <AppHeader current="/audit" csrfToken={csrfToken} />
       <main id="main" tabIndex={-1}>
-        <h1>Audit trail</h1>
-        <p>
-          Every sign-in, seed load, word-list save, classification, decision and appeal is recorded
-          here. Entries cannot be changed or deleted. They hold IDs and counts, not comment text or
-          reasons.
-        </p>
+        <div className="page-head">
+          <h1>Audit trail</h1>
+          <p className="lede">
+            Every sign-in, seed load, word-list save, classification, decision and appeal is
+            recorded here. Entries cannot be changed or deleted. They hold IDs and counts, not
+            comment text or reasons.
+          </p>
+        </div>
         {total === 0 ? (
           <p className="empty-state">No audit entries yet.</p>
         ) : (
@@ -63,7 +65,9 @@ export default async function AuditPage({ searchParams }: { searchParams: PageSe
                       <td className="comment-text" data-label="Resource">
                         {entry.resource}
                       </td>
-                      <td data-label="Outcome">{entry.outcome}</td>
+                      <td data-label="Outcome">
+                        <span className={`badge badge--${entry.outcome}`}>{entry.outcome}</span>
+                      </td>
                       <td className="comment-text" data-label="Details">
                         {describeDetail(entry.detail)}
                       </td>

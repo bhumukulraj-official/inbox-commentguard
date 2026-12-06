@@ -33,11 +33,13 @@ export function QueueList({ items, csrfToken, emptyMessage, canDecide }: Props) 
         {announcement?.text}
       </p>
       {items.length === 0 ? <p className="empty-state">{emptyMessage}</p> : null}
-      {canDecide
-        ? items.map((item) => (
+      {canDecide && items.length > 0 ? (
+        <div className="card-list">
+          {items.map((item) => (
             <ModerationCard key={item.id} item={item} csrfToken={csrfToken} onDone={onDone} />
-          ))
-        : null}
+          ))}
+        </div>
+      ) : null}
     </>
   );
 }

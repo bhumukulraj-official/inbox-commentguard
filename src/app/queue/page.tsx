@@ -59,11 +59,16 @@ export default async function QueuePage({ searchParams }: { searchParams: PageSe
     <>
       <AppHeader current="/queue" csrfToken={csrfToken} />
       <main id="main" tabIndex={-1}>
-        <h1>Review queue</h1>
-        <p className="notice">
-          Preview only: this does not change anything on Meta. Hide and allow decisions are recorded
-          here for review and can be reversed.
-        </p>
+        <div className="page-head">
+          <h1>Review queue</h1>
+          <p className="lede">
+            Flagged comments wait here for a person to decide whether to hide or allow them.
+          </p>
+          <p className="notice">
+            Preview only: this does not change anything on Meta. Hide and allow decisions are
+            recorded here for review and can be reversed.
+          </p>
+        </div>
         <nav aria-label="Queue views">
           <ul className="tabs">
             {(Object.keys(VIEW_LABELS) as QueueView[]).map((key) => (
@@ -75,9 +80,11 @@ export default async function QueuePage({ searchParams }: { searchParams: PageSe
             ))}
           </ul>
         </nav>
-        <h2>
-          {VIEW_LABELS[view]} ({total})
-        </h2>
+        <div className="section-head">
+          <h2>
+            {VIEW_LABELS[view]} ({total})
+          </h2>
+        </div>
         <QueueList
           items={queueItems}
           csrfToken={csrfToken}

@@ -69,6 +69,12 @@ export function stateLabel(status: CommentStatus, effective: PreviewState | null
   return "Not reviewed";
 }
 
+function stateTone(status: CommentStatus, effective: PreviewState | null): string {
+  if (status === "queued") return "waiting";
+  if (status === "appealed") return "appealed";
+  return effective ?? "none";
+}
+
 interface Props {
   item: QueueItem;
   csrfToken: string;
@@ -133,23 +139,33 @@ export function ModerationCard({ item, csrfToken, onDone }: Props) {
 
   return (
     <article className="card" aria-labelledby={`${id}-heading`}>
-      <h3 id={`${id}-heading`}>
-        {item.authorLabel} · <time dateTime={item.postedAt}>{item.postedAtLabel}</time>
-      </h3>
+      <div className="card__head">
+        <div className="card__who">
+          <span className="avatar" aria-hidden="true">
+            {Array.from(item.authorLabel.trim())[0] ?? "?"}
+          </span>
+          <h3 id={`${id}-heading`}>
+            {item.authorLabel}
+            <span className="visually-hidden"> · </span>
+            <time dateTime={item.postedAt}>{item.postedAtLabel}</time>
+          </h3>
+        </div>
+        <p className={`state badge badge--${stateTone(item.status, item.effective)}`}>
+          <span className="visually-hidden">State: </span>
+          {stateLabel(item.status, item.effective)}
+        </p>
+      </div>
       <p className="comment-text">
         <HighlightedText text={item.text} matches={item.classification?.matches ?? []} />
       </p>
       {item.classification ? (
-        <div>
+        <div className="card__flags">
           {item.classification.status === "flagged"
             ? `Flagged by word list version ${item.classification.wordListVersion}:`
             : `No match in word list version ${item.classification.wordListVersion}.`}
           <MatchList matches={item.classification.matches} />
         </div>
       ) : null}
-      <p>
-        <strong>State:</strong> {stateLabel(item.status, item.effective)}
-      </p>
 
       {available.length > 0 ? (
         <div className="decision-controls">

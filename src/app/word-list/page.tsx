@@ -28,12 +28,14 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
     <>
       <AppHeader current="/word-list" csrfToken={csrfToken} />
       <main id="main" tabIndex={-1}>
-        <h1>Word list</h1>
-        <p>
-          Comments are flagged when they contain an active entry. Each save creates a new version;
-          earlier versions and the flags they produced are kept. Saving does not re-run
-          classification.
-        </p>
+        <div className="page-head">
+          <h1>Word list</h1>
+          <p className="lede">
+            Comments are flagged when they contain an active entry. Each save creates a new version;
+            earlier versions and the flags they produced are kept. Saving does not re-run
+            classification.
+          </p>
+        </div>
 
         {actor.role === "moderator" ? (
           <WordListEditor
@@ -45,16 +47,16 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
         ) : null}
 
         {viewed ? (
-          <section aria-labelledby="viewed-heading">
+          <section aria-labelledby="viewed-heading" className="panel">
             <h2 id="viewed-heading">
               Version {viewed.version} ({viewed.status}), saved {formatTimestamp(viewed.createdAt)}
             </h2>
             {viewed.entries.length === 0 ? (
-              <p>This version had no entries.</p>
+              <p className="hint">This version had no entries.</p>
             ) : (
-              <ul>
+              <ul className="chip-list">
                 {viewed.entries.map((entry) => (
-                  <li key={entry.id}>
+                  <li key={entry.id} className={entry.active ? undefined : "inactive"}>
                     {entry.value}
                     {entry.active ? "" : " (inactive)"}
                   </li>
@@ -65,9 +67,11 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
         ) : null}
 
         <section aria-labelledby="history-heading">
-          <h2 id="history-heading">Version history</h2>
+          <div className="section-head">
+            <h2 id="history-heading">Version history</h2>
+          </div>
           {history.total === 0 ? (
-            <p>No versions saved yet.</p>
+            <p className="empty-state">No versions saved yet.</p>
           ) : (
             <>
               <div
@@ -96,7 +100,11 @@ export default async function WordListPage({ searchParams }: { searchParams: Pag
                           </Link>
                         </td>
                         <td data-label="Status">
-                          {item.status === "active" ? "Active" : "Superseded"}
+                          <span
+                            className={`badge ${item.status === "active" ? "badge--success" : ""}`}
+                          >
+                            {item.status === "active" ? "Active" : "Superseded"}
+                          </span>
                         </td>
                         <td data-label="Saved">
                           <time dateTime={item.createdAt.toISOString()}>
